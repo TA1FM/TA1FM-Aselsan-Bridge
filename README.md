@@ -33,8 +33,6 @@
 | AselsanBridge.ino.bin | Aynı bölüm düzenindeki kartta ESP32 OTA güncellemesi |
 | TA1FM-DERMAN_V0-42_STABLE.bin veya .HEX | Yalnızca uyumlu 4021 telsiz için. Web Flasher bu dosyaları kullanmaz. |
 
-AT V0-42 DEV3 yüklüyse telsizi yeniden programlamanız gerekmez. STABLE dosyasındaki değişiklik kimlik etiketidir. ESP32 sürümü DEV3.2 ile aynı işlevleri korur.
-
 ## Kaynaklar ve katkılar
 
 [Furkan Esmeyar / TA1XF](https://github.com/furkanesmeyar/aselsan-igate) · [Barış Dinç / yATOLYE](https://github.com/barisdinc/ASELSAN_4000) · [ESP Web Tools](https://esphome.github.io/esp-web-tools/)
