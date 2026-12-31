@@ -1,4 +1,4 @@
-# TA1FM Aselsan Bridge
+# TA1FM Aselsan Bridge Aprs iGate ,Digi
 **ESP32 1.0.4 STABLE · ASELSAN 4021 AT V0-42 STABLE · Serhat Derman / TA1FM**
 
 144.800 MHz APRS trafiğini web panelinden izleyin. ESP32, telsizin seri çıkışını dinler ve isteğe bağlı olarak ses çıkışından Bell 202 AFSK paketlerini de çözer. İki çözücü aynı paketi aldığında yinelenen kopyayı süzer. AFSK bölümündeki “yalnız ESP” sayacı telsizin kaçırdığı paketleri gösterir.
