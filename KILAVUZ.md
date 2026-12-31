@@ -38,6 +38,8 @@ GPIO34 ile 3,3 V arasına ve GPIO34 ile GND arasına ayrı ayrı 10 kΩ bağlay�
 - AFSK ve Ses bölümünde seviyeyi ölçün. Çözücüyü açıp paket günlüğünü kontrol edin. WAV kaydı sırasında paket kaçabilir. ESP digi için telsizde IG ve DG açık, çağrı işaretleri uyumlu olmalıdır.
 - Mesajlar ekranında alıcının SSID dahil çağrısını ve kanalı seçin. TX OK telsizin komutu kabul ettiğini, ACK alıcının onayını gösterir.
 - Telsiz kanal ve APRS ayarları aynı EEPROM taslağını kullanır. Önce EEPROM yedeğini indirin. Telsiz yazılımı ayrı bir yedektir. Yazarken enerjiyi kesmeyin.
+- Telsiz üzerinden 0 (sıfır) tuşuna basarsanız Esp32 nin IP adresini telsiz ekranında görüntüler.
+- Telsiz üzerinden 9 (dokuz) tuşuna 3sn basılı tutarsanız panel ve AP şifrelerini sırayla Telsiz ekranında görüntüler.
 - Sistem bölümünde BOOT tuşuyla sıfırlama son çaredir. Cihaz çalışırken 8 saniye basılı tutmak tüm ESP ayarlarını siler.
 
 ## 5. Derleme ve ayrıntılar
