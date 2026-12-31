@@ -21,6 +21,7 @@
 | +13,2 V çıkış | İsteğe bağlı besleme | Mini360 çıkışı 5,0 V | Kartın 5 V giriş pini |
 | — | MAX3232 modül beslemesi | VCC | 3V3 |
 | — | Güç / Wi-Fi / RX / TX | Her LED için ayrı 470 Ω | 18 / 19 / 21 / 22 |
+| — | APRS-IS LED’i (isteğe bağlı) | 470 Ω seri direnç | GPIO23 |
 
 **Besleme pininin numarası teyit edilmedi.** OPTION 1'e göre pozitif gerilimi ölçün ve çıkışın besleme için ayrıldığını servis kılavuzundan doğrulayın. Emin değilseniz ESP32'yi USB'den besleyin. Diğer OPTION uçlarını bu proje için boş bırakın. 4025 veya farklı kartlarda aynı pin dizilimini varsaymayın.
 
@@ -100,7 +101,7 @@ OPTION 10 ile GPIO35'i bağlamadan önce çıkışın açık kolektör ve 3,3 V 
 - SQL bağlı olmasa da AFSK çözücü çalışır. Boşta kalan girişin durumuna güvenmeyin.
 
 <a id="ledler"></a>
-## 6. Dört LED · TA1FM cihazındaki gerçek ayarlar
+## 6. LED bağlantıları · Dört veya beş LED
 
 **Ayarlar → Sistem → LED'ler** bölümünde aşağıdaki değerleri girin. “Önerilen pinler” düğmesi farklı GPIO değerleri doldurur. Bu montajda değerleri elle yazın, kaydedin ve “LED'leri sına” düğmesine basın.
 
@@ -108,7 +109,7 @@ OPTION 10 ile GPIO35'i bağlamadan önce çıkışın açık kolektör ve 3,3 V 
 |---|---|---|---|---|
 | Güç | 18 | 🔴 Kırmızı | Kapalı | Yazılım çalışırken sabit, BOOT basılıyken hızlı yanıp söner |
 | Wi-Fi | 19 | 🔵 Mavi | Kapalı | Bağlıyken sabit, kurulum ağında yanıp söner |
-| APRS-IS | **Boş** | LED yok | Kapalı | Bu montajda ayrı gösterge kullanılmıyor |
+| APRS-IS | **23** (isteğe bağlı) | 🟠 Turuncu | Kapalı | APRS-IS bağlantısı doğrulandığında sabit yanar |
 | RX | 21 | 🟢 Yeşil | Kapalı | RF alımında 0,5 sn, başarılı AFSK → APRS-IS aktarımında 1 sn |
 | TX | 22 | 🟡 Sarı | Kapalı | APRS-IS gönderiminde kısa, telsiz RF gönderiminde uzun |
 
@@ -121,8 +122,12 @@ flowchart LR
  style C fill:#ae2541,color:#fff
  style F fill:#1852a1,color:#fff
  style J fill:#14714b,color:#fff
+ N["GPIO23 · isteğe bağlı"] --- O["470 Ω"] --- P["APRS-IS · + LED −"] --- G
+ style P fill:#ed8724,color:#111
  style M fill:#efbc36,color:#111
 ```
+
+TA1FM örnek cihazında dört LED takılıdır. Beşinci LED için GPIO23 boşsa GPIO23 → 470 Ω → LED anot (+), LED katot (−) → GND bağlantısını yapın. Panelde APRS-IS alanına 23 girin. Bu LED’i takmıyorsanız alanı boş bırakın.
 
 Her LED için ayrı 470 Ω seri direnç kullanın. 330 Ω da kullanılabilir. Uzun bacak anot (+), kısa bacak veya gövdedeki düz kenar katot (−) tarafıdır. Renkleri istediğiniz gibi seçebilirsiniz. Kart üzerindeki GPIO2 LED'i ve BOOT (GPIO0) için ek kablo gerekmez.
 
@@ -171,7 +176,7 @@ Dört adet 1 µF / 50 V elektrolitik kullanılabilir. Besleme için üreticinin 
 | 1 | Telsizden besleme için Mini360 |
 | 3 + 1 | Ses için üç, SQL için bir adet 10 kΩ |
 | 1 | Ses için 100 nF kutupsuz kondansatör |
-| 4 + 4 | Dört LED ve dört adet 470 Ω |
+| 4 veya 5 takım | Her gösterge için bir LED ve bir 470 Ω direnç |
 
 1. Enerjisizken GND sürekliliğini ve besleme hatlarında kısa devre olmadığını kontrol edin.
 2. Beslemeyi ölçün. MAX232N kullanıyorsanız siyah probu pin 15'e sabitleyin. Pin 16 yaklaşık +5 V, pin 2 pozitif, pin 6 negatif olmalıdır. Örnek devrede pin 2 +9,4 V ve pin 6 −8,9 V ölçüldü. Bunlar GPIO seviyeleri değildir.
