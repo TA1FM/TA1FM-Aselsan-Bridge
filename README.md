@@ -3,7 +3,7 @@
 
 144.800 MHz APRS trafiğini web panelinden izleyin. ESP32, telsizin seri çıkışını dinler ve isteğe bağlı olarak ses çıkışından Bell 202 AFSK paketlerini de çözer. İki çözücü aynı paketi aldığında yinelenen kopyayı süzer. AFSK bölümündeki “yalnız ESP” sayacı telsizin kaçırdığı paketleri gösterir.
 
-[USB ile kur](https://ta1fm.github.io/TA1FM-Aselsan-Bridge/) · [Sürümler](https://github.com/TA1FM/TA1FM-Aselsan-Bridge/releases) · [Kurulum ve kullanım](KILAVUZ.md) · [Ekran görüntüleri](Ekran%20Görüntüleri/)
+[Web Flasher USB ile kur](https://ta1fm.github.io/TA1FM-Aselsan-Bridge/) · [Sürümler](https://github.com/TA1FM/TA1FM-Aselsan-Bridge/releases) · [Kurulum ve kullanım](KILAVUZ.md) · [Ekran görüntüleri](Ekran%20Görüntüleri/)
 
 ## Özellikler
 
