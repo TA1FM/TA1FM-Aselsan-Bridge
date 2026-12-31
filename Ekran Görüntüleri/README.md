@@ -4,6 +4,9 @@
 [🏠 Ana Sayfa](../README.md) · [📖 Kullanım Kılavuzu](../KILAVUZ.md) · [🚀 Web Flasher](https://ta1fm.github.io/TA1FM-Aselsan-Bridge/)
 
 ---
+![Ekran Görüntüsü 1](./ip-ekran.png)
+
+---
 
 ![Ekran Görüntüsü 1](./asel-bridge-ss1.png)
 
@@ -50,6 +53,19 @@
 ---
 
 ![Ekran Görüntüsü 12](./asel-bridge-ss12.png)
+
+---
+
+![Ekran Görüntüsü 12](./asel-bridge-ss13.png)
+
+---
+
+![Ekran Görüntüsü 12](./asel-bridge-ss14.png)
+
+---
+
+![Ekran Görüntüsü 12](./asel-bridge-ss15.png)
+
 
 ---
 
