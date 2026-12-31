@@ -10,6 +10,7 @@
 
 - Harita, çevrimdışı radar, son duyulan istasyonlar, paket günlüğü ve tam ekran izleme
 - RF → APRS-IS iGate, filtreli mesaj köprüsü, ACK takibi, beacon, status ve nesneler
+- Aprs Mesajlaşma
 - AFSK çözme, isteğe bağlı bit düzeltme, Telsiz ses çıkışının seviye ölçümü ve uygunluk kontrolü, ses kaydı yapıp indirilmesi
 - Üç Wi-Fi profili, kurulum ağı, JSON yedek ve ESP32 OTA güncellemesi
 - YM2UDM deprem nesneleri için bildirim ve son 15 kayıt haritada yerinin gösterilmsi.
