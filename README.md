@@ -10,10 +10,19 @@
 
 - Harita, çevrimdışı radar, son duyulan istasyonlar, paket günlüğü ve tam ekran izleme
 - RF → APRS-IS iGate, filtreli mesaj köprüsü, ACK takibi, beacon, status ve nesneler
-- AFSK çözme, isteğe bağlı bit düzeltme ve ESP digi, WAV kaydı
-- Telsiz üzerinden IG, DG ve TR kontrolü, ilk 20 kanal ve APRS düzenleme, EEPROM ve yazılım yedekleme
+- AFSK çözme, isteğe bağlı bit düzeltme, Telsiz ses çıkışının seviye ölçümü ve uygunluk kontrolü, ses kaydı yapıp indirilmesi
 - Üç Wi-Fi profili, kurulum ağı, JSON yedek ve ESP32 OTA güncellemesi
-- YM2UDM deprem nesneleri için bildirim ve son 15 kayıt. Erken uyarı sistemi değildir.
+- YM2UDM deprem nesneleri için bildirim ve son 15 kayıt haritada yerinin gösterilmsi.
+- Aselsan 4000 serisi Telsize kablosuz panel üzerinden yazılım yükleme.
+- Aselsan 4000 serisi telsize kablosuz panel üzerinden kanla yükleme, kanal düzenleme, frekans ve ton bilgisi girme değiştirme.
+- Aselsan 4000 serisi telsiz yazılım ve kanal (EEPROM) dosyalarını indirip yedekleme yüklenecek firwareyi test etme
+- Aprs igate,digi,tracker modlarını panelden açıp kapatma.
+- Telsiz üzerindeki APRS ayarlarını düzenleme ve kaydetme.
+- Panel IP adresinin telsiz ekranında göstrimi (telsiz üzerinen 0 tuşukısa basma)
+- Panel giriş ve AP şifrelerini telsiz ekranından görüntülenmesi ( telsiz üzerinde 9 tuşu 3sn basılı tut)
+- Telsizin çözemediği hatalı paketlerin düzeltilmesi ve aktarımı
+- Aprs haritasına Nesne yerleştirme
+- 
 
 ## Hangi dosyayı kullanmalıyım?
 
