@@ -1,5 +1,7 @@
 # Kurulum ve kullanım kılavuzu
 
+[Donanım ve pin bağlantıları · MAX3232, MAX232N, ses, SQL ve LED şemaları](DONANIM.md)
+
 ## 1. ESP32 kurulumu
 
 İlk denemeyi telsizden ayırdığınız klasik ESP32 WROOM 4 MB kart ve veri taşıyan USB kablosuyla yapın. S3 ve C3 bu dosyayla uyumlu değildir. Mevcut ayarlarınızı Sistem bölümünden JSON olarak indirin. Parolalar yedeğe dahil değildir.
