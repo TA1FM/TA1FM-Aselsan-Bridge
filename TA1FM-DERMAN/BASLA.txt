@@ -1,7 +1,6 @@
 TA1FM-DERMAN STABLE • ASELSAN 4021 / AT V0-42 + ESP32 Aselsan Bridge 1.0.4-STABLE
 30 Aralık 2026 • Serhat Derman / TA1FM
 
-AT V0-42 DEV3 yüklüyse telsizi tekrar programlamak gerekmez. Yalnızca kimlik etiketi değişti.
 
 GÜNCELLEME
 1. ESP ayar yedeğini, mevcut ESP OTA uygulamasını, telsiz flash BIN ve EEPROM yedeklerini saklayın.
