@@ -22,7 +22,7 @@
 - Panel giriş ve AP şifrelerini telsiz ekranından görüntülenmesi ( telsiz üzerinde 9 tuşu 3sn basılı tut)
 - Telsizin çözemediği hatalı paketlerin düzeltilmesi ve aktarımı
 - Aprs haritasına Nesne yerleştirme
-- 
+- RF üzerinden gelen istasyonların bilgi bandında (S-Metre) sinyal seviyesi gösterimi
 
 ## Hangi dosyayı kullanmalıyım?
 
