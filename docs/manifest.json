@@ -1,0 +1,1 @@
+{"name":"TA1FM Aselsan Bridge","version":"1.0.4-STABLE","builds":[{"chipFamily":"ESP32","parts":[{"path":"firmware/AselsanBridge.ino.merged.bin","offset":0}]}]}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TA1FM · APRS Mesajları</title><link rel="stylesheet" href="/style.css">
+<style>
+#chat{max-width:820px}#compose{display:grid;gap:12px}
+#compose input:not([type=checkbox]){min-width:0;width:100%}
+#rows article{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#rows p{font:16px/1.5 system-ui;margin:5px 0 0}
+#rows button{margin-left:auto}#rows .arac{margin:0}
+#rows b{color:var(--accent)}#rows .sent b{color:#86baff}
+</style></head><body>
+<header class="ust"><h1><b>TA1FM</b> · Mesajlar</h1><nav><a class="btn" href="/">Panel</a><a class="btn" href="/ayar">Ayarlar</a></nav></header>
+<main id="chat"><section class="kart"><h2>Yeni APRS mesajı</h2>
+<p id="online" class="not">Bağlantı kontrol ediliyor…</p>
+<form class="ayar" id="compose">
+<div class="alanlar" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">
+<label>Alıcı<input id="peer" required maxlength="9" placeholder="Çağrı işareti ve SSID" autocapitalize="characters"></label>
+<label>Kanal<select id="channel"><option value="is">APRS-IS</option><option value="rf">RF · Telsiz</option></select></label></div>
+<label>Mesaj<input id="bodyText" maxlength="67" required autocomplete="off" placeholder="Türkçe harfler ASCII’ye çevrilir"></label>
+<label class="yan"><input type="checkbox" id="ack"> Teslim onayı iste · 60 saniyede ACK gelmezse bir kez daha gönder</label>
+<small id="rfHint" hidden>AT V0-37+ · Telsizi APRS ekranına alın. ACK için önce Telsiz → Telsizden oku. TX OK, teslim onayı değildir.</small>
+<div class="arac"><button class="ana" id="send" type="submit">Gönder</button><span id="lengthText">0 / 67</span><span role="status" id="result"></span></div>
+</form></section>
+<section class="kart"><h2>Gelen ve giden</h2><p class="not">Son 15 mesaj cihaz yeniden başlayana kadar saklanır. Gönderim sonucu alıcının teslim onayı değildir.</p><div id="rows"></div></section></main>
+<footer class="alt credits"><div><span>Yararlanılan kaynaklar</span><a href="https://github.com/furkanesmeyar/aselsan-igate">Furkan Esmeyar · TA1XF (MIT)</a><a href="https://github.com/barisdinc/ASELSAN_4000">Barış Dinç · yATOLYE</a></div><span>TA1FM Aselsan Bridge APRS Panel · Serhat Derman</span></footer>
+<script src="/app.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+$('bodyText').oninput=()=>$('lengthText').textContent=$('bodyText').value.length+' / 67';
+async function refresh(){
+ try{
+  const d=await A.get('/api/mesaj');
+  $('online').textContent=(d.call||'Çağrı ayarlanmadı')+' · '+(d.online?'APRS-IS doğrulandı':'APRS-IS çevrimdışı veya doğrulanmadı')+(d.radio?' · Telsiz '+d.radio:'');
+  $('rows').innerHTML=d.rows.map(m=>'<article class="'+(m.out?'sent':'')+'"><div class="arac"><b>'+(m.out?'→ ':'← ')+A.esc(m.peer)+'</b><span class="etiket">'+(m.rf?'RF':'APRS-IS')+'</span><small>'+A.esc(m.state)+' · '+A.yas(m.age)+' önce</small><button type="button">Yanıtla</button></div><p>'+A.esc(m.body)+'</p></article>').join('')||'Henüz mesaj yok.';
+  $('rows').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+    const m=d.rows[i];$('peer').value=m.peer;$('channel').value=m.rf?'rf':'is';$('bodyText').focus();
+  });
+ }catch(e){$('online').textContent='Mesajlar okunamadı · '+e.message}
+}
+$('compose').onsubmit=async ev=>{
+ ev.preventDefault();
+ const route=$('channel').value,body=$('bodyText').value;
+ if(route==='rf'&&!confirm('Mesaj telsiz üzerinden RF ile gönderilsin mi?'))return;
+ $('send').disabled=true;
+ try{
+  const r=await A.post('/api/yayin',{kind:'msg',route,to:$('peer').value,body,...($('ack').checked?{ack:'1'}:{})});
+  $('result').textContent=r.mesaj;
+  if($('bodyText').value===body){$('bodyText').value='';$('bodyText').oninput()}
+  refresh();
+ }catch(e){$('result').textContent=e.message}
+ finally{$('send').disabled=false}
+};
+refresh();setInterval(refresh,4000);
+</script><script>
+const rfChoice=document.getElementById('channel');
+function showHint(){document.getElementById('rfHint').hidden=rfChoice.value!=='rf'}
+rfChoice.addEventListener('change',showHint);
+document.getElementById('rows').addEventListener('click',showHint);
+showHint();
+</script></body></html>

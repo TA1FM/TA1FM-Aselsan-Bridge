@@ -1,2 +1,31 @@
-# TA1FM-Aselsan-Bridge
-ASELSAN 4021 ve ESP32 için APRS iGate, digipeater, AFSK çözücü ve web paneli • TA1FM
+# TA1FM Aselsan Bridge
+**ESP32 1.0.4 STABLE · ASELSAN 4021 AT V0-42 STABLE · Serhat Derman / TA1FM**
+
+144.800 MHz APRS trafiğini web panelinden izleyin. ESP32, telsizin seri çıkışını dinler ve isteğe bağlı olarak ses çıkışından Bell 202 AFSK paketlerini de çözer. İki çözücü aynı paketi aldığında yinelenen kopyayı süzer. AFSK bölümündeki “yalnız ESP” sayacı telsizin kaçırdığı paketleri gösterir.
+
+[USB ile kur](https://ta1fm.github.io/TA1FM-Aselsan-Bridge/) · [Sürümler](https://github.com/TA1FM/TA1FM-Aselsan-Bridge/releases) · [Kurulum ve kullanım](KILAVUZ.md) · [Ekran görüntüleri](Ekran%20Görüntüleri/)
+
+## Özellikler
+
+- Harita, çevrimdışı radar, son duyulan istasyonlar, paket günlüğü ve tam ekran izleme
+- RF → APRS-IS iGate, filtreli mesaj köprüsü, ACK takibi, beacon, status ve nesneler
+- AFSK çözme, isteğe bağlı bit düzeltme ve ESP digi, WAV kaydı
+- Telsiz üzerinden IG, DG ve TR kontrolü, ilk 20 kanal ve APRS düzenleme, EEPROM ve yazılım yedekleme
+- Üç Wi-Fi profili, kurulum ağı, JSON yedek ve ESP32 OTA güncellemesi
+- YM2UDM deprem nesneleri için bildirim ve son 15 kayıt. Erken uyarı sistemi değildir.
+
+## Hangi dosyayı kullanmalıyım?
+
+| Dosya | Kullanım |
+|---|---|
+| AselsanBridge.ino.merged.bin | Klasik ESP32 WROOM 4 MB için USB üzerinden tam kurulum, adres 0x0. Ayarları siler. |
+| AselsanBridge.ino.bin | Aynı bölüm düzenindeki kartta ESP32 OTA güncellemesi |
+| TA1FM-DERMAN_V0-42_STABLE.bin veya .HEX | Yalnızca uyumlu 4021 telsiz için. Web Flasher bu dosyaları kullanmaz. |
+
+AT V0-42 DEV3 yüklüyse telsizi yeniden programlamanız gerekmez. STABLE dosyasındaki değişiklik kimlik etiketidir. ESP32 sürümü DEV3.2 ile aynı işlevleri korur.
+
+## Kaynaklar ve katkılar
+
+[Furkan Esmeyar / TA1XF](https://github.com/furkanesmeyar/aselsan-igate) · [Barış Dinç / yATOLYE](https://github.com/barisdinc/ASELSAN_4000) · [ESP Web Tools](https://esphome.github.io/esp-web-tools/)
+
+[ESP32 lisansı](AselsanBridge/LICENSE) · [Telsiz lisansı](TA1FM-DERMAN/LICENSE) · [TXR lisansı](TA1FM-DERMAN/LICENSE-TXR.txt)

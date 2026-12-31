@@ -1,0 +1,112 @@
+1.0.4-STABLE • DEV3.2 temel alındı. Sürüm etiketi ve BOOT / 9 tuşu açıklamaları güncellendi.
+
+TA1FM Aselsan Bridge • ESP32 WROOM • 1.0.4-DEV3.2
+
+Yalnızca ESP32 panelinin menü yapısı sadeleştirildi.
+Telsiz yazılımı AT V0-42 DEV3 olarak kalacak.
+
+1. ESP32 ayarlarınızın JSON yedeğini indirin. ZIP'i tamamen çıkartın.
+2. AselsanBridge klasöründe DERLE_KONTROL.bat çalıştırın.
+   Minimal SPIFFS otomatik seçilir. Arduino IDE kullanıyorsanız aynı bölümü seçin.
+3. Mevcut kart aynı bölüm düzenindeyse ESP32 güncelleme alanında
+   BIN/TA1FM_Aselsan_DEV3.2_OTA.bin dosyasını kullanın.
+   merged.bin seçmeyin. İşlem bitene kadar enerjiyi kesmeyin.
+4. Tarayıcıda Ctrl+F5 ile paneli yenileyin.
+
+Yeni ayar menüsü (7 bölüm)
+  Genel          Kimlik/konum/beacon, APRS-IS, Status, TNC2 testi
+  RF ve Digi     RF gönderimi, mesaj köprüsü
+  AFSK ve Ses    AFSK, ESP digi, ses ölçümü, WAV kaydı
+  Nesneler      Nesne ayarları
+  Deprem        Deprem uyarıları
+  Wi-Fi         Kablosuz bağlantı
+  Sistem        LED/GPIO, şifre ve sistem, JSON yedek, ESP32 güncelleme
+
+Üst menüdeki Telsiz sekmesi kendi sayfasında:
+  Bağlantı/pinler ve hızlı DG/TR/IG ayarı
+  EEPROM yedeği, ilk 20 kanal, APRS düzenleme
+  Telsiz firmware yedeği, yazılım denetleme ve yükleme
+
+Kaydet düğmeleri, mevcut ayar formatları ve güvenlik kontrolleri aynıdır.
+Her form kendi ayarlarını kaydeder. EEPROM kanalları ve APRS ortak taslakla yazılır.
+DEV3.1'deki S-metre, GPIO35, LED süreleri, deprem uyarıları ve panel sırası korunur.
+S-metre kalibrasyonsuzdur. Kaynak atıfları ve lisanslar korunmuştur.
+
+Test: 1366, 1024, 375 piksel genişlikte menüler, 18 mevcut kart, arama, eski
+bağlantılar, taslak korunması ve örnek form gönderimi kontrol edildi.
+Gerçek Arduino ESP32 hedef derlemesi ve cihaz üzerinde canlı test bu paketi
+hazırlayan ortamda yapılmadı. DERLE_KONTROL.bat ile yerel derleme gerekir.
+
+---
+
+TA1FM Aselsan Bridge • ESP32 WROOM • 1.0.3-DEV3.1
+
+Telsiz AT V0-42 DEV3 olarak kalacak. Yalnız ESP32 güncellenir.
+1. ESP ayarlarının JSON yedeğini indirin. ZIP'i tamamen çıkarın.
+2. AselsanBridge içinde DERLE_KONTROL.bat çalıştırın. Minimal SPIFFS otomatik seçilir.
+3. Mevcut kart aynı bölüm düzenindeyse ESP güncelleme alanında BIN/TA1FM_Aselsan_DEV3.1_OTA.bin kullanın.
+   merged.bin seçmeyin. İşlem bitene kadar enerjiyi kesmeyin.
+4. Ctrl+F5 ile yenileyin. Ayarlar menüsünde arama yapabilir, telefonda ☰ ile bölümleri açabilirsiniz.
+
+Kanal ve APRS sayfaları ortak EEPROM taslağını kullanır. Yazma ikisini birlikte uygular.
+S-metre ham 0–255 değerini 12 eşit aralığa böler. Kalibrasyonsuz görsel tahmindir.
+Ölçüm yoksa çizgi gösterilir. Ham değer için fareyi çubuğun üzerine getirin.
+RX LED süresi 500 ms, başarılı AFSK → APRS-IS aktarımında 1 saniye.
+GPIO35 aktif düşük. Algılanan açılma 3 saniye gösterilir. Çözücüye etkisi yoktur.
+Panel sırası harita/radar, depremler, istasyonlar, cihaz kartları, paket günlüğü.
+Kaynak bağlantıları alt bilgide. Lisanslar korunmuştur.
+
+1.0.2-DEV3
+- Telsiz RF RSSI (ham ADC): TNC2 satırı öncesi yerel R:HH metaverisi. dBm değildir.
+- APRS ekranında 9 uzun basış: panel ve kurulum AP şifrelerini sırayla gösterir.
+- Deprem uyarısı X ile kapatılana kadar kalır; en yeni uygun olay aynı bannerı yeniler.
+- Telsiz programlama uyarısı güncellendi. Önceki yükleme güvenlik kontrolleri korundu.
+
+1.0.1-DEV2 • Telsiz APRS ekranında IP gösterimi ve Telsiz sekmesinde IP düğmesi.
+
+Önceki sürüm
+TA1FM Aselsan Bridge 1.0.0-STABLE • ESP32 WROOM 4 MB
+
+Güncelleme
+ESP ayarlarının JSON yedeğini alın. Arşivi yeni bir klasöre çıkartın.
+AselsanBridge içindeki DERLE_KONTROL.bat Minimal SPIFFS ile derler.
+Başarılı derlemeden sonra ESP güncelleme ekranında BIN klasöründeki
+TA1FM_Aselsan_STABLE_OTA.bin dosyasını seçin. Telsiz yazılımı alanını kullanmayın.
+Yeniden açılınca Ctrl+F5 ile paneli yenileyin. Flash silme ve fabrika ayarlarına dönüş gerekmez.
+Kayıtlı Wi-Fi, yapılandırma ve yedek biçimi korundu. Yeni bir dosya sistemi yüklemeyin.
+
+Telsiz
+Telsizden oku düğmesi DG, TR ve IG kutularını getirir. Yalnız bu üç ayar için
+dosya indirmeden Telsize yaz kullanılabilir. Güncel çağrı ve seçimler tekrar okunur.
+0x730 sayfasındaki 0x733 baytı düzenlenir. 16 bayt geri okunup karşılaştırılır.
+Yazarken enerjiyi kesmeyin. İşlem sonrası telsiz yeniden başlar. Seçimleri tekrar okuyun.
+Hızlı işlem öncesinde açık EEPROM taslağını bitirin. Yazma eski yedek oturumunu
+geçersiz kılar. Kanallar için yeniden EEPROM okunmalıdır.
+IG kapatılırsa seri RF paketleri ve ESP digi desteği durur. DG ve TR yayın başlatabilir.
+GPIO35 durum göstergesi ve WAV sağ kanalı etkin. Kanal meşgulken TX bekletme eklenmedi.
+WAV, oturum üzerinden alınıp uzunluğu denetlendikten sonra tarayıcıya kaydedilir.
+Önce 5 sn deneyin. Kayıt sırasında panel ve seri işlemler bekleyebilir.
+
+Panel
+Kanal seçim menüsü ile Beacon ve Status düğmeleri yan yana. Otomatik Status ayarı korunur.
+Harita ve son duyulanlar, depremler, cihaz kartları, paket günlüğü sırasını ayrıntılı
+istasyon tablosu izler. Tam ekran başlığında altı canlı sayaç var.
+Tam ekran ve /ekran görünümünde Depremler düğmesi listeyi istasyon sütununda açar.
+Satıra basınca konum gösterilir. Kapatmak için ×, dışarı tıklama veya Esc kullanın.
+Tarayıcı Esc ile tam ekrandan da çıkabilir. Harita internet bağlantısı gerektirir.
+
+YM2UDM bildirimleri
+Ayarlar > Deprem uyarıları açıkken Banner testi yerel, 8 saniyelik bir örnek gösterir.
+Test geçmişe eklenmez ve yayın yapmaz. Canlı uyarı önceliklidir.
+Son 15 kayıt aynı tarayıcıda korunur. ESP yeniden başlayınca liste sıfırlanır.
+Kayıt ayrıntısında uyarı kararı görünür. Tekrarlar yeniden uyarmaz. DMR filtreleri korunur.
+Eşik ve kayıt tazeliği birlikte değerlendirilir. Banner, paketin alınmasından itibaren
+en fazla 5 dakika gösterilir. İlk açılışta yalnız geçerli saatli yeni kayıtlar uyarır.
+Alım anına göre 30 dakikadan eski veya 2 dakikadan fazla ilerideki APRS saati elenir.
+Saat çözülemezse açık panelde yeni gelen nesne, olay saati doğrulanamadı ibaresiyle
+gösterilir. Gösterilen saat TSİ paket alım saatidir. Bilgisayar saatini kontrol edin.
+Panelin göremediği paketler bildirilemez. Bu bir erken uyarı veya resmî bildirim hizmeti değildir.
+
+Doğrulama
+Bilgisayarda benzetim ve arayüz kontrolleri yapıldı. Hedef kart derlemesi, Windows BAT,
+fiziksel telsiz, gerçek ses kaydı ve canlı YM2UDM testi bu sürümde yapılmadı.

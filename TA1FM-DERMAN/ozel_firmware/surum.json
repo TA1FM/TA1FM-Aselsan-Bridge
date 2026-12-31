@@ -1,0 +1,16 @@
+{
+  "on_ek": "AT",
+  "ilk": [
+    0,
+    42
+  ],
+  "metin": "TA1FM-DERMAN STABLE",
+  "kayitlar": {
+    "TA1FM-DERMAN_V0-42_STABLE.HEX": {
+      "major": 0,
+      "minor": 42,
+      "tarih": "2026-12-30",
+      "imza": "13d554585892f7db"
+    }
+  }
+}

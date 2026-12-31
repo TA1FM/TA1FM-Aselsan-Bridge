@@ -1,0 +1,19 @@
+name: Publish stable 1.0.4
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stable.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.4-STABLE --target "$GITHUB_SHA" --title 'TA1FM Aselsan Bridge 1.0.4 STABLE · AT V0-42' --notes 'ESP32 WROOM 4 MB için ilk USB kurulumunda merged.bin, OTA güncellemesinde AselsanBridge.ino.bin kullanın. Tam kurulum ayarları siler. TA1FM-DERMAN dosyaları yalnızca 4021 telsiz içindir. AT V0-42 DEV3 yüklüyse telsizi güncellemeniz gerekmez. [Kurulum kılavuzu](https://github.com/TA1FM/TA1FM-Aselsan-Bridge/blob/main/KILAVUZ.md) · [Web Flasher](https://ta1fm.github.io/TA1FM-Aselsan-Bridge/)' docs/firmware/*.bin TA1FM-DERMAN/CIKTI/*.bin TA1FM-DERMAN/CIKTI/*.HEX SHA256SUMS.txt AselsanBridge/LICENSE TA1FM-DERMAN/LICENSE-TXR.txt

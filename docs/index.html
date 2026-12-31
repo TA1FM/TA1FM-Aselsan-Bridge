@@ -1,0 +1,18 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TA1FM · Aselsan Bridge kurulumu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09141c;color:#ecf5fa;font:16px/1.6 system-ui}main{width:min(92%,780px);margin:5vh auto}header,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}header{padding-bottom:18px;border-bottom:1px solid #28404e}b,a{color:#69e3cd}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-1px;margin-bottom:4px}p,li{color:#bed0dc}section{background:#10212b;border:1px solid #28404e;border-radius:18px;margin:24px 0;padding:clamp(16px,4vw,32px)}h2{margin:0;font-size:21px}button{font:inherit;font-weight:700;background:#69e3cd;color:#09222a;border:0;border-radius:10px;padding:12px 22px;cursor:pointer}button:disabled{opacity:.5;cursor:default}label{display:block;color:#ffd396;margin:22px 0}input{accent-color:#69e3cd}footer{padding-bottom:24px}small{color:#aec6d5}</style>
+<main><header><b>TA1FM / ASELSAN BRIDGE</b><small>1.0.4 STABLE</small></header>
+<h1>ESP32’ye USB ile kur</h1>ESP32 WROOM · 4 MB · 144.800 MHz APRS
+<section><h2>İlk kurulum</h2><ol><li>Kartı telsizden ayırıp veri kablosuyla bilgisayara bağlayın.</li><li>Seri monitörü kapatın. Masaüstünde Chrome veya Edge kullanın.</li><li>ESP32 portunu seçip Install adımını onaylayın.</li></ol>
+<label><input type="checkbox" id="agree"> Tam kurulumun karttaki tüm ayarları sileceğini anladım.</label>
+<esp-web-install-button manifest="./manifest.json"><button slot="activate" disabled>ESP32’ye bağlan</button><span slot="unsupported">Web Serial destekli Chrome veya Edge kullanın.</span><span slot="not-allowed">HTTPS üzerinden açın.</span></esp-web-install-button>
+<p id="state" role="status">Yükleyici hazırlanıyor…</p></section>
+<section><h2>Mevcut cihazı güncelle</h2><p>Minimal SPIFFS kullanan kartta Ayarlar → Sistem → ESP32 güncelleme adımında OTA dosyasını seçin. Bu dosyaları telsize yüklemeyin.</p><a href="./firmware/AselsanBridge.ino.bin" download>OTA dosyasını indir</a></section>
+<h2>İlk açılış</h2><p>TA1FM-Bridge-XXXX ağına bağlanın ve 192.168.4.1 adresini açın. İlk kullanıcı admin, iki başlangıç parolası da 1234567890. Sistem bölümünden ikisini de değiştirin.</p>
+<footer><a href="https://github.com/TA1FM/TA1FM-Aselsan-Bridge/blob/main/KILAVUZ.md">Kullanım kılavuzu</a><a href="https://github.com/TA1FM/TA1FM-Aselsan-Bridge/releases">Sürümler</a><small>Serhat Derman · TA1FM</small></footer></main>
+<script type="module">
+const btn=document.querySelector('button'),box=document.querySelector('#agree'),msg=document.querySelector('#state');
+try{await import('https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module');await customElements.whenDefined('esp-web-install-button');
+const refresh=()=>{btn.disabled=!box.checked||!navigator.serial;msg.textContent=navigator.serial?'':'Web Serial kullanılamıyor.'};box.onchange=refresh;refresh()
+}catch{msg.textContent='Yükleyici açılamadı. İnternet bağlantısını kontrol edip sayfayı yenileyin.'}
+</script></html>

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TA1FM Aselsan Bridge APRS Panel</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="ust">
+  <h1><b>TA1FM</b> Aselsan Bridge</h1>
+  <span class="cagri" id="cagri">—</span>
+  <span class="rozet" id="rWifi">WiFi</span>
+  <span class="rozet" id="rIs">APRS-IS</span>
+  <span class="rozet" id="rTelsiz">Telsiz</span>
+  <nav><a class="btn" href="/mesaj">Mesajlar</a>
+    <a class="btn" href="/ekran">Ekran</a>
+    <a class="btn" href="/ayar#telsiz">Telsiz</a> <a class="btn" href="/ayar">Ayarlar</a>
+  </nav>
+</header>
+<main>
+  <div class="uyarilar" id="uyarilar"></div>
+
+  <section class="kart">
+    <div class="arac sendBar" style="margin:0">
+      <select id="route" aria-label="Gönderim kanalı"><option value="is">APRS-IS</option><option value="rf">RF · Telsiz</option></select>
+      <button id="sendBeacon" class="ana">Beacon gönder</button><button id="sendStatus">Status gönder</button>
+      <span id="sendResult" role="status"></span>
+    </div>
+  </section>
+  <div class="sayilar">
+    <div class="sayi"><div class="d" id="sRf">0</div><div class="e">RF'ten alınan paket</div></div>
+    <div class="sayi"><div class="d" id="sGate">0</div><div class="e">APRS-IS'e aktarılan</div></div>
+    <div class="sayi"><div class="d" id="sDup">0</div><div class="e">Tekrar / süzülen</div></div>
+    <div class="sayi"><div class="d" id="sIst">0</div><div class="e">RF istasyonu (son 1 sa)</div></div>
+    <div class="sayi"><div class="d" id="sSon">—</div><div class="e">Son RF paketi</div></div>
+    <div class="sayi"><div class="d" id="sUp">—</div><div class="e">Çalışma süresi</div></div>
+  </div>
+
+  <div id="liveBoard">
+    <div class="liveTop"><div class="liveID"><strong id="liveCall">TA1FM</strong><span id="liveHealth"></span></div><div id="miniStats" hidden></div><time id="liveTime"></time><button id="wideBtn">Tam ekran</button></div>
+    <div class="izgara">
+    <section class="kart">
+      <div class="arac">
+        <h2 class="sol" style="margin:0">İstasyonlar</h2><button id="toggleMap">Harita</button>
+        <label class="yan" title="Cihaza kaydedilir; istasyon ekranı (/ekran) da buna uyar"><input type="checkbox" id="isGoster"> APRS-IS istasyonları</label>
+        <button id="sigdir">Sığdır</button>
+      </div>
+      <div id="scope"><svg viewBox="0 0 600 350" style="display:block;width:100%" role="img" aria-label="İstasyon radarı">
+<g stroke="#38535e" fill="none"><circle cx="300" cy="175" r="150"/><circle cx="300" cy="175" r="100"/><circle cx="300" cy="175" r="50"/><path d="M300 25V325M50 175H550M194 69L406 281M194 281L406 69"/></g>
+<path fill="#65ead018" d="M300 175V25A150 150 0 0 1 430 100Z"><animateTransform attributeName="transform" type="rotate" from="0 300 175" to="360 300 175" dur="12s" repeatCount="indefinite"/></path>
+<g id="blips"></g><text x="300" y="19" fill="#a4bcca" text-anchor="middle">K</text></svg><div id="scale"></div></div><div id="harita" hidden></div>
+    </section>
+    <section class="kart recentCard"><div class="recentInner"><div class="recentTitle"><h2>Son duyulanlar</h2><button id="quakeOpen" hidden>Depremler</button></div>
+      <div id="recent"></div><div id="selection"></div></div>
+    </section>
+    </div>
+  </div>
+  <div id="quakeSlot"></div>
+  <section class="kart">
+    <div class="arac">
+      <h2 class="sol" style="margin:0">İstasyonlar</h2>
+      <label class="yan"><input type="checkbox" id="tumIst" disabled> APRS-IS'ten gelenleri de göster</label><small id="listNote" role="status"></small>
+    </div>
+    <div class="tablo" id="stationScroll" role="region" aria-label="İstasyonlar" tabindex="0">
+      <table>
+        <thead><tr><th></th><th>Çağrı</th><th>Son</th><th class="sag">RF</th><th title="Yaklaşık S seviyesi, kalibrasyonsuz">S-Metre ≈</th><th>Geliş</th><th>Yol</th><th class="sag">Uzaklık</th><th>Yorum</th></tr></thead>
+        <tbody id="istasyonlar"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="deviceCards">
+      <section class="kart">
+        <h2>Telsiz</h2>
+        <dl class="bilgi" id="telsiz"></dl>
+      </section>
+      <section class="kart">
+        <h2>APRS-IS</h2>
+        <dl class="bilgi" id="aprsis"></dl>
+      </section>
+      <section class="kart">
+        <h2>Cihaz</h2>
+        <dl class="bilgi" id="cihaz"></dl>
+      </section>
+  </div>
+
+  <section class="kart">
+    <div class="arac"><h2 class="sol" style="margin:0">Paket günlüğü</h2><span class="soluk">en yeni üstte, son 30 kayıt</span></div>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+<footer class="alt credits"><div><span>Yararlanılan kaynaklar</span><a href="https://github.com/furkanesmeyar/aselsan-igate">Furkan Esmeyar · TA1XF (MIT)</a><a href="https://github.com/barisdinc/ASELSAN_4000">Barış Dinç · yATOLYE</a></div><span>TA1FM Aselsan Bridge APRS Panel · Serhat Derman</span></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/radar.js"></script>
+<script src="/app.js"></script>
+<script src="/deprem.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const harita = A.harita($('harita'));
+let durum = null, logSon = 0, logKayit = [];
+
+function rozet(el, durum, yazi) { el.className = 'rozet ' + durum; el.textContent = yazi; }
+function dl(el, satirlar) { el.innerHTML = satirlar.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join(''); }
+
+function uyarilar(d) {
+  const u = [];
+  if (d.wifi.ap) u.push(['warn', 'Kurulum ağı açık: <b>' + A.esc(d.wifi.apSsid) + '</b> (' + A.esc(d.wifi.apIp) + '). WiFi ayarını <a href="/ayar#wifi">Ayarlar</a>\'dan yapın.']);
+  if (!d.igate.cagriAyarli) u.push(['bad', 'iGate çağrı işareti ayarlanmamış. APRS-IS bağlantısı kurulmaz. <a href="/ayar#genel">Ayarlar</a>']);
+  else if (d.is.bagli && !d.is.dogrulandi && d.is.sure > 10) u.push(['bad', 'APRS-IS girişi doğrulanmadı: passcode yanlış. Paketler aktarılmıyor.']);
+  if (!d.igate.konumAyarli) u.push(['warn', 'iGate konumu ayarlanmamış: beacon gönderilmiyor, haritada iGate görünmüyor.']);
+  const tx = d.telsiz.tx;
+  if ((tx.isRf || tx.rfBeaconDk) && tx.destek === 0) u.push(['warn', 'RF\'e gönderme açık ama telsiz <code>TX:</code> satırlarına cevap vermiyor. Telsizde AT V0-37 ya da sonrası olmalı ve telsiz APRS ekranında durmalı.']);
+  if (d.telsiz.sonBayt < 0 && d.calisma > 120) u.push(['warn', 'Telsizden hiç veri gelmedi. Bağlantıyı, telsizin APRS ekranında (APRS AKT) ve APRS IG* açık olduğunu kontrol edin.']);
+  $('uyarilar').innerHTML = u.map(([c, t]) => '<div class="uyari ' + c + '">' + t + '</div>').join('');
+}
+
+function txOzet(t) {
+  const destek = t.destek === 1 ? '<span class="etiket ok">destekliyor</span>' : t.destek === 0 ? '<span class="etiket bad">cevap yok</span>' : '<span class="etiket muted">bilinmiyor</span>';
+  const acik = [t.isRf ? 'IS→RF mesaj' : '', t.rfBeaconDk ? 'RF beacon ' + t.rfBeaconDk + ' dk' : ''].filter(Boolean).join(', ') || 'kapalı';
+  return destek + ' ' + A.esc(acik) + (t.ok || t.hata || t.cevapsiz ? '<br><span class="soluk">' + t.ok + ' gönderildi · ' + t.hata + ' hata · ' + t.cevapsiz + ' cevapsız' + (t.kuyruk ? ' · kuyrukta ' + t.kuyruk : '') + '</span>' : '');
+}
+
+// cihazdaki leds.cpp mantığının aynısı: fiziksel LED takılı olmasa da durum görünsün
+function ledler(d) {
+  const net=d.wifi.bagli?'yanik':d.wifi.ap?'hizli':'';
+  const ig=d.is.dogrulandi?'yanik':'';
+  const l = (ad, durum, renk) => '<span class="led ' + durum + '" style="--renk:' + renk + '"><i></i>' + ad + '</span>';
+  return '<span class="ledler">' + l('Güç', 'yanik', '#e5484d') + l('Wi-Fi', net, '#3b82f6') + l('APRS-IS', ig, '#2fbf71') + '</span>';
+}
+
+function durumCiz(d) {
+  durum = d;
+  $('liveCall').textContent=d.igate.cagri||'iGate';
+  const radio=d.telsiz.bilgi;
+  $('liveHealth').textContent=(d.wifi.bagli?'Wi-Fi bağlı':d.wifi.ap?'Kurulum ağı':'Wi-Fi yok')+' · '+(d.is.dogrulandi?'APRS-IS bağlı':'APRS-IS doğrulanmadı')+' · Digi '+(radio?.bayrakGecerli?(radio.dg?'açık':'kapalı'):'bilinmiyor');
+  $('cagri').textContent = d.igate.cagri;
+  rozet($('rWifi'), d.wifi.bagli ? 'ok' : (d.wifi.ap ? 'warn' : 'bad'), d.wifi.bagli ? 'WiFi ' + d.wifi.rssi + ' dBm' : (d.wifi.ap ? 'Kurulum ağı' : 'WiFi yok'));
+  rozet($('rIs'), d.is.dogrulandi ? 'ok' : (d.is.bagli ? 'warn' : 'bad'), d.is.dogrulandi ? 'APRS-IS' : (d.is.bagli ? 'APRS-IS doğrulanmadı' : 'APRS-IS yok'));
+  const tYas = d.telsiz.sonBayt;
+  rozet($('rTelsiz'), tYas >= 0 && tYas < 1800 ? 'ok' : (tYas >= 0 ? 'warn' : 'bad'), tYas >= 0 ? 'Telsiz: ' + A.yas(tYas) + ' önce' : 'Telsiz: veri yok');
+  const s = d.sayac;
+  $('sRf').textContent = s.rf;
+  $('sGate').textContent = s.aktarilan;
+  $('sDup').textContent = s.tekrar + ' / ' + s.filtre;
+  $('sSon').textContent = d.telsiz.sonPaket >= 0 ? A.yas(d.telsiz.sonPaket) : '—';
+  $('sUp').textContent = A.yas(d.calisma);
+  const b = d.telsiz.bilgi;
+  const evh = v => v ? '<span class="etiket ok">açık</span>' : '<span class="etiket muted">kapalı</span>';
+  dl($('telsiz'), [
+    ['Son paket', A.yas(d.telsiz.sonPaket) + (d.telsiz.sonPaket >= 0 ? ' önce' : '')],
+    ['Susturma · GPIO35', d.telsiz.sqlRaw===0?'açık':d.telsiz.sqlRecent?'açık · son 3 sn':d.telsiz.sqlRaw===1?'kapalı':'—'],
+    ['Bozuk satır', d.telsiz.bozuk],
+    ['Açılış', d.telsiz.acilis + ' kez (ESP32 açıldığından beri)'],
+    ['RF\'e gönderme', txOzet(d.telsiz.tx)],
+  ].concat(b ? [
+    ['Çağrı', A.esc(b.cagri) + (b.gecerli ? '' : ' <span class="etiket warn">varsayılan</span>')],
+    ['Konum', A.esc(b.enlem + ' ' + b.boylam)],
+    ['Digipeater', evh(b.dg)], ['İzleyici', evh(b.tr)], ['IGate çıkışı', evh(b.ig)],
+    ['Okunma', A.yas(b.okunma) + ' önce'],
+  ] : [['Ayarlar', '<span class="soluk">okunmadı (Ayarlar → Telsiz)</span>']]));
+  dl($('aprsis'), [
+    ['Durum', d.is.dogrulandi ? '<span class="etiket ok">doğrulandı</span>' : (d.is.bagli ? '<span class="etiket warn">doğrulanmadı</span>' : '<span class="etiket bad">bağlı değil</span>')],
+    ['Sunucu', A.esc(d.is.sunucu)],
+    ['Bağlantı', d.is.sure >= 0 ? A.yas(d.is.sure) : '—'],
+    ['Aktarma', d.igate.aktarma ? '<span class="etiket ok">açık</span>' : '<span class="etiket muted">kapalı</span>'],
+    ['Beacon', d.igate.beaconDk ? d.igate.beaconDk + ' dk · son ' + A.yas(d.igate.sonBeacon) : 'kapalı'],
+    ['Gelen satır', s.isRx + ' (filtre ' + A.esc(d.is.filtre || 'yok') + ')'],
+  ]);
+  dl($('cihaz'), [
+    ['IP', d.wifi.bagli ? A.esc(d.wifi.ip) + ' · ' + A.esc(d.wifi.host) + '.local' : '—'],
+    ['Ağ', A.esc(d.wifi.ssid || '—')],
+    ['En düşük boş RAM',Math.round(d.minRam/1024)+' KiB'],['Uygulama',Math.ceil(d.uygulama/1024)+' / 1920 KiB'],['Boş bellek', Math.round(d.bellek / 1024) + ' KB'],
+    ['Yazılım', A.esc(d.surum)],
+    ['LED\'ler', ledler(d)],
+  ]);
+  uyarilar(d);
+}
+
+$('toggleMap').disabled=document.documentElement.classList.contains('harita-yok');
+$('toggleMap').onclick=()=>{
+ const m=$('harita');m.hidden=!m.hidden;$('scope').hidden=!m.hidden;
+ $('toggleMap').textContent=m.hidden?'Harita':'Radar';
+ if(!m.hidden){window.dispatchEvent(new Event('resize'));setTimeout(()=>{if(!m.hidden) focusMap()},180)}
+};
+let picked='';
+function focusMap(){
+  if(picked)harita.odak(picked);
+  else {harita.sigdir();yenile()}
+}
+function radar(ig,list){
+  const visible=list.filter(s=>s.rf||$('isGoster').checked);
+  if(picked&&!visible.some(s=>s.c===picked)){picked='';harita.odak('')}
+  const items=visible.map(s=>{
+    const age=s.rf?s.yr:s.y;
+    const time=new Date(Date.now()-age*1000).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour12:false});
+    const km=ig&&s.lat!=null&&s.lon!=null?A.km(ig.lat,ig.lon,s.lat,s.lon):null;
+    return {s,age,time,km};
+  });
+  const located=items.filter(v=>Number.isFinite(v.km));
+  const max=Math.max(30,...located.map(v=>Math.ceil(v.km/30)*30));
+  const points=located.map(({s,km})=>{
+    const dx=(s.lon-ig.lon)*Math.cos(ig.lat*Math.PI/180),dy=ig.lat-s.lat;
+    const a=Math.atan2(dy,dx),r=150*km/max;
+    return {x:300+r*Math.cos(a),y:175+r*Math.sin(a),id:s.c,rf:s.rf,tip:s.c+' · '+km.toFixed(1)+' km'};
+  });
+  if(ig) points.push({x:300,y:175,id:ig.cagri||'iGate',home:true});
+  function select(id){picked=picked===id?'':id;radar(ig,list);if(!picked||!$('harita').hidden)harita.odak(picked)}
+  const shown=drawCalls($('blips'),points,points.findIndex(p=>p.id===picked),350,i=>select(points[i].home?'':points[i].id));
+  const hidden=points.length-shown;
+  $('scale').textContent=!ig?'Merkez için Ayarlar bölümünden konum girin':!located.length?'Konumlu paket bekleniyor':located.length+' istasyon · dış halka '+max+' km'+(hidden?' · '+hidden+' gizli etiket, listeden seçin':'');
+  const active=items.find(v=>v.s.c===picked);
+  $('selection').textContent=active?[picked,active.s.rf?'RF':'APRS-IS',active.s.lat==null||active.s.lon==null?'Konum bilgisi yok':active.km==null?'Mesafe bilinmiyor':active.km.toFixed(1)+' km',active.time,Number.isInteger(active.s.rssi)?A.signal(active.s.rssi)+' · Ham RSSI '+active.s.rssi+'/255':'',active.s.m].filter(Boolean).join(' · '):'Ayrıntı için bir nokta veya istasyon seçin';
+  const box=$('recent'), scroll=box.scrollTop;
+  box.innerHTML=items.map(({s,time,km},i)=>'<button data-row="'+i+'" aria-pressed="'+(picked===s.c)+'"><b style="color:'+(s.rf?'#65ead0':'#84baff')+'">'+A.esc(s.c)+'</b><span>'+(km==null?'—':A.kmYaz(km))+(A.rssiBar(s)?' '+A.rssiBar(s):'')+'</span><small>'+(s.rf?'RF':'IS')+' · '+time+'</small></button>').join('')||'<p>İstasyon bekleniyor…</p>';
+  box.scrollTop=scroll;
+  box.onclick=e=>{const row=e.target.closest('[data-row]');if(row) select(items[Number(row.dataset.row)].s.c)};
+}
+function fitPanel(){window.dispatchEvent(new Event('resize'));if(picked&&!$('harita').hidden)harita.odak(picked);else harita.sigdir()}
+const board=$('liveBoard');
+const miniLabels=['RF paket','IS aktarım','Tekrar / filtre','RF ist. · 1 sa','Son RF','Çalışma'];
+const miniSources=Array.from(document.querySelectorAll('.sayilar .d'));
+$('miniStats').innerHTML=miniLabels.map((label,i)=>'<div title="'+miniSources[i].nextElementSibling.textContent+'"><b>—</b><small>'+label+'</small></div>').join('');
+function syncMini(){
+  if($('miniStats').hidden)return;
+  miniSources.forEach((el,i)=>{
+    const target=$('miniStats').children[i].firstElementChild;
+    target.textContent=target.title=el.textContent;
+    target.classList.toggle('long',el.textContent.length>9);
+  });
+}
+function wide(on){
+  board.classList.toggle('wide',on);
+  $('miniStats').hidden=!on;
+  syncMini();
+  Quake.wide(on);
+  $('wideBtn').textContent=on?'× Çık':'Tam ekran';
+  document.body.classList.toggle('watching',on);
+  setTimeout(fitPanel,120);
+}
+$('wideBtn').onclick=()=>{
+  if(board.classList.contains('wide')){
+    if(document.fullscreenElement===board) document.exitFullscreen().catch(()=>wide(false));
+    else wide(false);
+  }else{
+    wide(true);
+    if(board.requestFullscreen) board.requestFullscreen().catch(()=>{});
+  }
+};
+document.addEventListener('fullscreenchange',()=>wide(document.fullscreenElement===board));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&board.classList.contains('wide'))wide(false)});
+function updateClock(){$('liveTime').textContent=new Date().toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour12:false})}
+updateClock();setInterval(updateClock,1000);
+function istasyonCiz(st) {
+  const ig = durum && durum.igate.konumAyarli ? durum.igate : null;
+  const tum = $('tumIst').checked;
+  const list = st.filter(s => (tum || s.rf || s.n) && !(durum && s.c === durum.igate.cagri))
+    .sort((a, b) => (a.rf ? a.yr : a.y) - (b.rf ? b.yr : b.y));
+  $('sIst').textContent = st.filter(s => s.rf && s.yr < 3600).length;
+  const tableBox=$('stationScroll'), topBefore=tableBox.scrollTop, leftBefore=tableBox.scrollLeft;
+  $('istasyonlar').innerHTML = list.slice(0, 100).map(s => {
+    const uz = ig && s.lat != null ? A.kmYaz(A.km(ig.lat, ig.lon, s.lat, s.lon)) : '—';
+    const gelis = s.n && !s.rf ? '<span class="etiket info">bu cihazın nesnesi</span>' : s.rf ? (s.d ? '<span class="etiket ok">doğrudan</span>' : '<span class="etiket info">digi</span>') : '<span class="etiket muted">APRS-IS</span>';
+    return '<tr><td>' + A.sym(s.s, 'k') + '</td><td class="mono"><b>' + A.esc(s.c) + '</b></td><td>' + A.yas(s.rf ? s.yr : s.y) +
+      '</td><td class="sag">' + (s.rf || '') + '</td><td>' + (A.rssiBar(s)||'—') + '</td><td>' + gelis + '</td><td class="mono soluk">' + A.esc(s.p || '') +
+      '</td><td class="sag">' + uz + '</td><td class="soluk">' + A.esc(s.m || '') + '</td></tr>';
+  }).join('') || '<tr><td colspan="9" class="soluk">Henüz istasyon duyulmadı.</td></tr>';
+  tableBox.scrollTop=topBefore; tableBox.scrollLeft=leftBefore;
+  radar(ig,st.filter(s=>s.c!==durum.igate.cagri).sort((a,b)=>(a.rf?a.yr:a.y)-(b.rf?b.yr:b.y)));
+  harita.guncelle(st, durum && durum.igate, { is: $('isGoster').checked });
+}
+
+function logCiz(yeni) {
+  logKayit = yeni.concat(logKayit).slice(0, 30);
+  $('log').innerHTML = logKayit.map(e => {
+    const [ad, sinif] = A.SONUC[e.r] || ['?', 'muted'];
+    return '<div class="satir"><span class="soluk">' + A.yas(e.y0 + Math.round((Date.now() - e.t0) / 1000)) + '</span><span><span class="etiket ' + sinif + '">' +
+      (e.t === 2 ? '' : A.TUR[e.t] + ' · ') + ad + '</span>' + (e.c === 2 ? ' <span class="etiket info" title="ESP\'nin yazılım çözücüsü çözdü (telsiz çözemedi ya da daha önce çözdü)">ESP</span>' : e.c === 4 ? ' <span class="etiket warn" title="ESP çözdü; CRC tutmuyordu, bit düzeltmesiyle kurtarıldı">ESP · düzeltildi</span>' : '') + '</span><code>' + A.esc(e.x) + '</code></div>';
+  }).join('');
+}
+
+async function yenile() {
+  try {
+    const [d, st, lg] = await Promise.all([A.get('/api/durum'), A.get('/api/istasyonlar'), A.get('/api/log?since=' + logSon)]);
+    try{Quake.update(st,d.igate,harita)}catch(err){console.warn('YM2UDM',err)}
+    if (!isAyarAlindi) { $('tumIst').checked=!!d.igate.listIs; $('tumIst').disabled=false; $('isGoster').checked = !!d.igate.haritaIs; isAyarAlindi = true; }
+    durumCiz(d);
+    istasyonCiz(st.k);syncMini();
+    const now = Date.now();
+    const yeni = lg.k.map(e => Object.assign(e, { y0: e.y, t0: now })).reverse();
+    logSon = lg.son;
+    logCiz(yeni);
+  } catch (e) {
+    $('liveHealth').textContent='Bağlantı kesildi · son kayıtlar';
+    rozet($('rWifi'), 'bad', 'Cihaza ulaşılamıyor');
+  }
+}
+// APRS-IS istasyonları: ilk açılışta cihazdaki ayar; değişince cihaza kaydedilir (yönetici şifresi sorulabilir)
+let isAyarAlindi = false;
+$('isGoster').onchange = async () => {
+  const acik = $('isGoster').checked;
+  harita.sigdir();
+  yenile();
+  try { await A.post('/api/ayar', { mapIs: acik ? '1' : '0' }); }
+  catch (e) { /* şifre girilmediyse yalnız bu sayfada geçerli */ }
+};
+$('tumIst').onchange=async function(){
+  const checked=this.checked;
+  this.disabled=true;
+  $('listNote').textContent='Kaydediliyor…';
+  try{
+    await A.post('/api/ayar',{listIs:checked?'1':'0'});
+    $('listNote').textContent='Kaydedildi';
+  }catch(e){this.checked=!checked;$('listNote').textContent='Kaydedilemedi · '+e.message}
+  this.disabled=false;
+  yenile();
+};
+addEventListener('pageshow',ev=>{if(ev.persisted){isAyarAlindi=false;yenile()}});
+async function sendNow(kind){
+  const route=$('route').value;
+  if(route==='rf' && !confirm('Telsiz üzerinden RF yayını yapılsın mı?')) return;
+  $('sendBeacon').disabled=$('sendStatus').disabled=true;
+  try{$('sendResult').textContent=(await A.post('/api/yayin',{kind,route})).mesaj}
+  catch(e){$('sendResult').textContent=e.message}
+  $('sendBeacon').disabled=$('sendStatus').disabled=false;
+}
+$('sendBeacon').onclick=()=>sendNow('beacon');
+$('sendStatus').onclick=()=>sendNow('status');
+$('sigdir').onclick = () => { harita.sigdir(); yenile(); };
+yenile();
+setInterval(yenile, 3000);
+</script>
+</body>
+</html>
+

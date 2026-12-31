@@ -1,0 +1,55 @@
+TA1FM-DERMAN STABLE • ASELSAN 4021 / AT V0-42 + ESP32 Aselsan Bridge 1.0.4-STABLE
+30 Aralık 2026 • Serhat Derman / TA1FM
+
+AT V0-42 DEV3 yüklüyse telsizi tekrar programlamak gerekmez. Yalnızca kimlik etiketi değişti.
+
+GÜNCELLEME
+1. ESP ayar yedeğini, mevcut ESP OTA uygulamasını, telsiz flash BIN ve EEPROM yedeklerini saklayın.
+2. Arşivi tamamen çıkartın. AselsanBridge/DERLE_KONTROL.bat ile ESP32 Dev Module (4 MB,
+   Minimal SPIFFS 1.9MB APP with OTA) olarak derleyin. Bu işlem ESP'ye yükleme yapmaz.
+   ESP güncelleme ekranına BIN/TA1FM_Aselsan_STABLE_OTA.bin verin. merged.bin OTA için değildir.
+3. Yeni ESP açılınca telsiz bağlantısını kontrol edin. Telsiz yazılımı için
+   TA1FM-DERMAN/CIKTI/TA1FM-DERMAN_V0-42_STABLE.bin dosyasını kullanın.
+   Yedek ve doğrulama adımlarını tamamlayın; güç kesilmemelidir. EEPROM ayarlarını yazmak gerekmez.
+   Gerekirse APRS ekranını açın.
+4. Sorun yaşanırsa önceden saklanan ESP OTA ve telsiz BIN ile geri dönün.
+
+RSSI
+- Telsizin AN5 RSSI girişini alınan çerçeve sırasında örnekler, geçerli AX.25 paketiyle ilişkilendirir.
+- Ölçüm ham 8 bit ADC'dir, dBm değildir. Sıfır ölçüm yok kabul edilir; kalibrasyon yapılmamıştır.
+- Ana panelin istasyon listesinde ve ekran modunda sayı ve göreli çubuk görünür.
+- Eski telsiz firmware'i veya yalnız ESP'nin AFSK çözücüsünün çözebildiği paketlerde ölçüm yoksa boş görünür.
+- İki çözücünün aynı paketi alması durumunda eşleşen son RF kaydına RSSI eklenir.
+- Digipeater yoluyla gelen pakette seviye fiziksel son RF vericisinin sinyalidir.
+- RSSI yalnız yerel seri hatta ve panelde kullanılır, APRS-IS/RF paket biçimi değişmez.
+
+ŞİFRE GÖSTERME
+- APRS ekranında 0: IP. 9 tuşunu 3 saniye basılı tutun: PNL (web paneli admin şifresi),
+  sonra AP (kurulum erişim noktası şifresi) gösterilir. Kısa 9 işlem yapmaz.
+- Sayısal şifrede ekranda 8 hanelik gruplar, büyük harf/rakamda 4 karakterlik gruplar gösterilir.
+- Karışık şifrede BYK sonraki grubun büyük harf/rakam, KCK küçük harf olduğunu belirtir.
+  HEX sonraki grubun UTF-8 baytlarını onaltılık biçimde gösterir (ör. 21 = !, 2D = -, 5F = _).
+  LCD küçük harf ve bazı işaretleri doğrudan gösteremediğinden bu yöntem kullanılır.
+- Her sayfa yaklaşık 2,7 sn, son sayfadan ~3 sn sonra APRS ekranı geri gelir.
+  RF paketi ekranı değiştirebilir veya seri hat meşgulse sayfa gecikebilir. 9 ile yeniden isteyin.
+- Fiziksel telsize erişebilen herkes şifreleri görebilir. Şifreler RF/APRS-IS'e aktarılmaz,
+  paket günlüğüne eklenmez ve telsizin EEPROM'una yazılmaz. ESP bağlı değilse telsiz beklemez.
+
+DEPREM
+- Uygun yeni deprem bannerı kullanıcı X düğmesine basana kadar açık kalır.
+- Yeni uygun deprem, eski bannerı aynı yerde değiştirir. Son 15 kayıt korunur.
+- Yenilemede onaylanmamış banner aynı tarayıcıda geri gelir. Cihaz resetinde geçmiş sıfırlanır.
+- Eski paketleri engelleyen 5 dk alım yaşı, 30 dk olay zamanı, büyüklük ve kaynak filtreleri korunur.
+- Banner testi 8 saniyedir. Canlı uyarıya dokunmaz. Banner erken uyarı sistemi değildir.
+
+KONTROL LİSTESİ
+- ESP bağlı / bağlı değil, 0 ve uzun 9; ekran otomatik dönüş.
+- Yakın/uzak RF kaynakları, RSSI, AFSK tekil ve çift çözümleme, digi, mesaj, beacon.
+- Kanal/EEPROM okuma-yazma, telsiz programlama, ESP OTA ve yedekler.
+- Normal ve tam ekran deprem testi, yeni olay ve X.
+
+Kaynaklar ve lisanslar korunmuştur. Barış Dinç/yATOLYE ve Furkan Esmeyar/TA1XF katkılarına teşekkürler.
+
+DERLE.bat Python 3 ile sabit ROM ve sağlamalarını yeniden üretir.
+TEST.bat Node.js ile LCD/RF/serilik simülatör testlerini çalıştırır.
+SIMULATOR.bat etkileşimli simülatörü açar. DOGRULAMA klasöründe test çıktıları bulunur.

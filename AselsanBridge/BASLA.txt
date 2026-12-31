@@ -1,0 +1,122 @@
+TA1FM Aselsan Bridge APRS Panel • 1.0.4-STABLE
+Serhat Derman / TA1FM — ESP32-WROOM 30 pin, 4 MB, sabit istasyon
+
+1) ZIP'i tamamen çıkartın. AselsanBridge klasörünün adını ve src klasörünü koruyun.
+   Arduino IDE 2.3.8 ile AselsanBridge.ino açın. Asıl kod src/bridge.cpp içindedir.
+   ESP32 by Espressif 3.3.8, ESP32 Dev Module, 4 MB, 240 MHz, PSRAM Disabled,
+   Minimal SPIFFS (1.9MB APP with OTA), 460800.
+   Ek Arduino kütüphanesi gerekmez. Önce Doğrula, ardından USB ile yükleyin.
+   DERLE_KONTROL.bat çift tıklamayla Minimal SPIFFS seçer ve derler. Kartı bağlamak gerekmez.
+   Başarılı derlemede BIN klasörüne TA1FM_Aselsan_STABLE_OTA.bin ve TA1FM_Aselsan_STABLE_merged.bin yazılır.
+   OTA dosyası web paneli içindir. merged dosyası ESP Flash Download Tool içindir.
+   Aynı sürümde başarılı derleme önceki iki dosyayı yeniler. Hata olursa eski dosyaları kullanmayın.
+   İlk derleme uzun sürebilir. Sonraki çalıştırmalarda Arduino CLI önbelleği kullanılabilir.
+   Temiz derleme için bu klasörde komut isteminden DERLE_KONTROL.bat temiz çalıştırın.
+   Tanılama kaydı derleme.log dosyasındadır. BAT karta yükleme yapmaz, IDE seçimini değiştirmez.
+   Panel hazır gömülü. Yalnız web klasörünü değiştirirseniz Python 3 ile PANEL_GZIP.bat çalıştırın.
+   Sürüm bilgisi src/bridge_version.h içindedir.
+
+2) İlk testte yalnız ESP32 ve USB yeterli. Seri monitörü 115200 açın, EN'e bir kez basın.
+   TA1FM-Bridge-XXXX ağına bağlanın. Normal tarayıcıda http://192.168.4.1/ açın.
+   İlk kurulumda AP şifresi ve admin şifresi 1234567890. Güncellemede kayıtlı şifreler korunur.
+   Ayarlar > Sistem bölümünde iki şifreyi de değiştirin. Boş bırakılan şifre korunur.
+   AP şifresini değiştirince cihaz yeniden başlar. Seri monitör şifreleri yazdırmaz.
+   Ekrandan sağ üstteki × veya Esc ile dönün. İstasyon listesi ve harita filtreleri ayrı kaydedilir.
+   Mesajlar yalnız iGate ve okunan telsiz çağrısına gelen mesajları ve panelden gidenleri gösterir.
+   Son 15 kayıt RAM'dedir. ACK istenirse 60 saniye sonra en çok bir tekrar yapılır.
+   TX OK yalnız telsizin yanıtıdır. Teslim onayı karşı taraftan gelen ACK ile gösterilir.
+   APRS-IS için bağlantı doğrulanmalı. RF için telsiz ve uygun TX yazılımı gerekir.
+   Manuel RF gönderimleri otomatik köprü ayarından bağımsızdır. RF kaynağı telsizin çağrısıdır.
+   Ayarlar > APRS Status aralığı 0 ise yalnız elle gönderilir. Açılırsa ilk otomatik IS yayını
+   doğrulamadan yaklaşık 20 sn sonra yapılır. Manuel beacon için kayıtlı konum gerekir.
+   Durum ekranı aynı ağda herkese açıktır. HTTP Basic kullanılır. Tarayıcı kimlik bilgilerini
+   sakladığı sürece oturum sürer. Yalnız güvenilen yerel ağda kullanın, internete port açmayın.
+   BOOT tuşunu 8 saniye basılı tutmak ESP panel ayarlarını ve nesneleri siler.
+   
+3) Önce çağrıyı boş bırakın.
+   /ayar > Bağlantısız TNC2 testi > Paketi çöz seçin. Beklenen TA1FM-9, 40.98333 ve 27.5.
+   Bu test yalnız ESP32 ayrıştırıcısını çalıştırır. Telsize veya internete veri göndermez.
+   LED testine harici LED bağlayacaksanız 330 veya 470 ohm seri direnç kullanın. Önerilen pinler
+   Güç 13, Wi-Fi 25, APRS-IS 26, RX 27, TX 14. Öneriyi uyguladıktan sonra kaydedin.
+   LED takılması gerekmez. Ekran ve sensörler DEV3 için gerekmez.
+
+4) Wi-Fi profil 1 zorunlu, 2 ve 3 isteğe bağlı. Kaydedince ESP yeniden başlar.
+   Seri ekrandaki Panel adresini kullanın. Başarısız bağlantıda 20 sn sonra kurulum ağı açılır.
+   Alternatif ağ denemeleri kurulum ağına bağlı istemci yokken 30 saniyede bir yapılır.
+   Kendi çağrınızı, kullanılmayan SSID ve sabit konumu kaydedince gerçek APRS-IS bağlantısı
+   başlayabilir. Mevcut LoRa iGate ile aynı SSID'yi kullanmayın. Beacon kapatmak için 0 yazın.
+   İnternet haritası Leaflet ve OpenStreetMap kullanır. Radar internet gerektirmez.
+   /ekran TV görünümüdür. Telsiz yokken veri yok uyarısı normaldir.
+
+5) MAX3232 geldiğinde 3.3 V besleyin. 4021 opsiyon pin 7 -> R1IN, R1OUT -> GPIO16.
+   GPIO17 -> T1IN, T1OUT -> opsiyon pin 15. Pin 1, modül ve kart GND ortak.
+   RS232 uçlarını doğrudan ESP'ye bağlamayın. Fiş yönünü kontrol edin. 9600 8N1.
+   Önce Bağlantıyı sına ve Telsizden oku. APRS ekranında IG açık olmalı.
+   DG bağımsızdır. Wi-Fi kaybında veya açılışta otomatik DG değişikliği yoktur.
+   Hızlı seçim için Telsiz > Telsizden oku > IG, DG, TR > Telsize yaz.
+   Bu işlem dosyasızdır. Önce varsayılan yönetici şifresini değiştirin ve çağrıyı kaydedin.
+   Değişiklik varsa doğrulamadan sonra telsiz yeniden açılır. Yaklaşık 10 sn sonra yeniden okuyun.
+   Kanal veya diğer APRS alanlarını düzenlemek için Telsiz sekmesinde EEPROM oku ve BIN indir ile düzenleyiciyi açın.
+   IG kapalıysa seri paket alınmaz. TR/DG açılması RF yayınına yol açabilir.
+
+6) Ses girişi ve ESP digi
+   Önce yalnız dinleme yapın. OPTION 4 ses çıkışını 100 nF kondansatör ve 10 kΩ seri
+   direnç üzerinden GPIO34'e bağlayın. GPIO34 ile 3V3 arasına 10 kΩ ve GPIO34 ile
+   GND arasına bir 10 kΩ daha bağlayın. Ortak GND kullanın. GPIO34'ü doğrudan
+   telsiz çıkışına bağlamayın. Kartı bağlamadan önce bağlantıyı ve DC seviyeyi kontrol edin.
+   GPIO34 başka bir işleve atanmışsa önce bu atamayı kaldırın.
+   Seviye ölçümü yaklaşık değer verir. İlk denemede WAV için 15 saniye yeterli.
+   Süre 1–60 sn. Kayıt sırasında panel ve UART işlemleri bekleyebilir, paket kaybı olabilir.
+   Susturma girişi GPIO35 aktif düşük. Harici 10 kΩ ile 3,3 V hattına çekin.
+   Giriş boşta kalırsa gösterge ve WAV sağ kanal güvenilir olmaz. Ses çözme SQL'e bağlı değildir.
+   Ekranda gösterilen anlık SQL değeri kısa paketleri kaçırabilir.
+   Ayarlar > AFSK bölümünden çözücüyü açın. Yaklaşık 19200 örnek/sn ve paket
+   sayaçlarını kontrol edin. Tek başına ses görülmesi başarılı çözüm anlamına gelmez.
+   Bit düzeltme ve ESP digi başlangıçta kapalıdır. Digi için AT V0-38 TXR gerekir.
+   Telsizden oku ile çağrı, APRS ekranı, IG ve DG durumunu doğrulayın. Digi çağrısı boş
+   bırakılabilir. Elle girilirse okunan çağrıyla eşleşmeli. ESP digi açıldığında
+   yeniden başlatma sonrası okuma otomatik denenir. İnternet bağlantısı gerekmez.
+   Seri hatta aynı paketin gelmesi için 2 sn beklenir. Tekrar koruması 30 sn.
+   Seri hatta TX komutları tam satır olarak gönderilir. PTT süresini telsiz yönetir.
+
+7) Yedekler
+   ESP ayar yedeği JSON dosyasıdır. Wi-Fi adları isteğe bağlı geri yüklenir.
+   Şifreler yedeğe yazılmaz. Ağ değişirse şifresini tekrar girin. Yeni nesne listesi
+   eskisinin yerini alır. Eski nesneler için otomatik silme paketi gönderilmez.
+   Yalnız kendi yedeğinizi kullanın. RF ve internet yayınları yeniden başlayabilir.
+   Telsiz EEPROM yedeği ayrı 2048 baytlık BIN dosyasıdır. Kalibrasyon ve diğer alanları da
+   içerir. Bu dosyayı yazılım yükleme alanına vermeyin. Tam EEPROM geri yazma yoktur.
+
+8) Telsiz sekmesi • deneysel 4021 AT
+   Yönetici şifresini değiştirin. Önce salt okuma deneyin. Gücü sabit tutun.
+   EEPROM okuma 2048 bayt BIN indirir. Dosyanın kaydedildiğini kontrol edin.
+   Kanallar 1–20, 144–146 MHz, adım 2,5 kHz. RX boşken TX girilemez.
+   APRS konumu 4058.61N ve 02730.52E biçimindedir. Telsiz ayarı ESP ayarından ayrıdır.
+   P40 içe/dışa aktarımı sadece ilk 20 kanal içindir. BIN geri yüklemesi aynı
+   kalibrasyona sahip kendi yedeğinizden ilk 20 kanal ve APRS taslağı oluşturur.
+   Yazmadan önce her iki sayfayı ve APRS değerlerini kontrol edin. Yazma sonrasında
+   doğrulama başarılıysa telsizi yeniden başlatın. Yeni yedek alın.
+   Flash oku 120 KiB okur. BIN ilk 8192 baytı FF olan 128 KiB dosyadır.
+   HEX Motorola S-record biçimindedir. Yedeği iki kez okuyup karşılaştırın.
+   ROM toplamı tek başına dosyanın tümünü doğrulamaz. Yeni sürüm yüklemek için
+   uyumlu 4021 AT dosyası, geçerli APRS kaydı ve güncel EEPROM yedeği gerekir.
+   Dosya denetimi cihaz uyumunu garanti etmez. 4021 YAZ onayı flash siler.
+   Hata olursa telsizi ve ESP'yi kapatmayın. Kurtarma sadece ESP oturumu ve
+   RAM yükleyici korunmuşsa aynı dosyayla tekrar deneme içindir. Garanti yoktur.
+   SPIFFS bölümüne dosya sistemi yüklemeyin. Telsiz firmware'i pakette yoktur.
+   Fiziksel donanımda denenmedi. Önce Barış Dinç aracıyla yedekleri karşılaştırın.
+
+Temel yazılım ve web bileşenleri Furkan Esmeyar TA1XF, MIT lisansı LICENSE içinde.
+https://github.com/furkanesmeyar/aselsan-igate
+Telsiz projesi Barış Dinç / yATOLYE https://github.com/barisdinc/ASELSAN_4000
+
+Kanal düzeni ve sağlama referansı
+https://github.com/barisdinc/ASELSAN_4000/blob/HEAD/disasm/sim/board.js
+
+9) STABLE güncellemesi
+   Mevcut ESP ayarlarınızın JSON yedeğini indirin. Önceki derleme ile aynı Minimal SPIFFS
+   kullanan kartta DERLE_KONTROL.bat başarılı olunca BIN klasöründeki
+   TA1FM_Aselsan_STABLE_OTA.bin dosyasını ESP güncelleme formuna verin.
+   Telsiz firmware'ini değiştirmeyin. Paneli Ctrl+F5 ile yenileyin.
+   Ayarlar > Deprem. Ayrıntılar için SURUM_NOTLARI.txt.
+   Sırf bildirim almak için YM2UDM'yi RF aktarım listesine eklemeyin.

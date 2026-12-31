@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iGate Ayarları</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="ust">
+  <h1><b>TA1FM</b> Aselsan Bridge · Ayarlar</h1>
+  <nav><a class="btn" id="topRadio" href="#telsiz">Telsiz</a><a class="btn" id="topSettings" href="#ayarlar">Ayarlar</a><a class="btn" href="/mesaj">Mesajlar</a><a class="btn" href="/">Panel</a><a class="btn" href="/ekran">Ekran</a></nav>
+</header>
+<main id="settingsHub">
+ <aside id="settingsMenu">
+ <button type="button" id="toggleMenu" aria-expanded="false" aria-controls="menuBody">☰ <span id="currentMenu">Ayarlar</span></button>
+ <div id="menuBody"><input type="search" id="findSetting" aria-label="Ayar ara" placeholder="Ayar ara…" autocomplete="off">
+ <nav id="categories" aria-label="Ayar bölümleri"></nav><small hidden id="noMatch">Eşleşen ayar yok</small></div>
+ </aside><div id="settingsPages">
+  <div class="uyarilar" id="uyarilar"></div>
+
+  <section class="kart">
+    <h2>iGate kimliği ve konumu</h2>
+    <form class="ayar" id="fKimlik">
+      <div class="alanlar">
+        <label>Çağrı işareti (SSID ile)<input name="call" required placeholder="TA1FM-10" autocapitalize="characters"></label>
+        <label>APRS-IS passcode<input name="passcode" readonly placeholder="Otomatik"></label>
+        <label>Beacon aralığı (dakika, 0 = kapalı)<input name="beaconMin" type="number" min="0" max="1440"></label>
+      </div>
+      <p class="not" id="passNot"></p>
+      <div class="alanlar">
+        <label>Enlem (ondalık derece)<input name="lat" inputmode="decimal" placeholder="40.85580"></label>
+        <label>Boylam (ondalık derece)<input name="lon" inputmode="decimal" placeholder="26.63500"></label>
+        <label>Sembol
+          <select id="symHazir">
+            <option value="R&amp;">R&amp; · yalnız alan iGate (RX)</option>
+            <option value="I&amp;">I&amp; · iGate</option>
+            <option value="I#">I# · iGate + digipeater</option>
+            <option value="/#">/# · digipeater</option>
+            <option value="/-">/- · ev</option>
+            <option value="">elle…</option>
+          </select>
+        </label>
+        <label>Tablo / kod<span style="display:flex;gap:6px;align-items:center"><input name="symTable" maxlength="1" style="width:52px"><input name="symCode" maxlength="1" style="width:52px"><span id="symOn"></span></span></label>
+      </div>
+      <p class="not">Haritaya tıklayarak da konum seçebilirsiniz. Panelden gönderilen APRS-IS ve RF beacon paketleri bu konumu kullanır.</p>
+      <div id="konumHarita"></div>
+      <label>Yorum (beacon'a eklenir)<input name="comment" maxlength="60"></label>
+      <label class="yan"><input type="checkbox" name="gateOn"> RF'ten duyulan paketleri APRS-IS'e aktar</label>
+      <div class="arac"><button class="ana" type="submit">Kaydet</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>APRS-IS sunucusu</h2>
+    <form class="ayar" id="fIs">
+      <div class="alanlar">
+        <label>Sunucu<input name="isServer" list="sunucular"></label>
+        <label>Port<input name="isPort" type="number" min="1" max="65535"></label>
+        <label>Filtre (harita için)<input name="isFilter" placeholder="m/30"></label>
+      </div>
+      <datalist id="sunucular"><option value="euro.aprs2.net"><option value="rotate.aprs2.net"><option value="asia.aprs2.net"></datalist>
+      <p class="not">Filtre, haritada gösterilecek çevredeki APRS-IS istasyonları içindir (ör. <code>m/30</code> = iGate'in 30 km çevresi). Boş bırakılırsa sunucudan paket alınmaz. Aktarmayı etkilemez.</p>
+      <div class="arac"><button class="ana" type="submit">Kaydet</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart" id="statusCard">
+    <h2>APRS Status</h2>
+    <form class="ayar" id="fStatus">
+      <div class="alanlar" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))">
+        <label>Durum metni<input name="statusText" maxlength="62" placeholder="Örn. TA1FM Tekirdag iGate"></label>
+        <label>APRS-IS aralığı (dk)<input name="statusMin" type="number" required min="0" max="1440" value="0"></label>
+      </div>
+      <p class="not">0 otomatik yayını kapatır. 1–1440 dk seçerseniz doğrulanmış bağlantıda ayrı bir &gt; paketi gönderilir. Türkçe harfler ASCII’ye çevrilir. RF gönderimi panelden elle yapılır.</p>
+      <div class="arac"><button type="submit" class="ana">Status kaydet</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>Bağlantısız TNC2 testi</h2>
+    <p class="not">Paket ESP32 üzerinde çözülür. RF veya APRS-IS'e gönderilmez.</p>
+    <form id="parser" class="ayar"><label>Örnek paket<input id="sampleLine" maxlength="510" value="TA1FM-9&gt;APRS,WIDE1-1:!4059.00N/02730.00E&gt;Test"></label>
+    <button type="submit">Paketi çöz</button><p id="parsedResult" role="status"></p></form>
+  </section>
+
+  <section class="kart">
+    <h2>RF gönderimi ve mesaj köprüsü</h2><p class="not"><a href="#afsk">ESP digi</a> · <a href="#telsiz">Telsiz DG / TR / IG</a> · AT V0-37 ve sonrası</p>
+    <p class="not">Yeni telsiz yazılımı seri porttan gelen <code>TX:</code> satırlarını kendi çağrı işaretiyle <code>APIZCI,WIDE2-1</code> yoluyla 144,800'de gönderir. Eski yazılımda bu ayarların etkisi yoktur; panelde “cevap yok” görünür. Telsiz yalnız APRS ekranındayken gönderir.</p>
+    <form class="ayar" id="fTx">
+      <label class="yan"><input type="checkbox" name="autoAck"> Bana gelen numaralı mesajları aynı kanalda otomatik onayla (RF yayını yapabilir)</label>
+      <label class="yan"><input type="checkbox" name="txOn"> APRS-IS → RF: RF'te duyulan istasyonlara gelen mesajları telsizden gönder</label>
+      <div class="alanlar">
+        <label>Alıcı en çok kaç km uzakta (0 = sınır yok)<input name="txMaxKm" type="number" min="0" max="1000"></label>
+        <label>Alıcı en çok kaç dakika önce duyulmuş (5-180)<input name="txHeardMin" type="number" min="5" max="180"></label>
+      </div>
+      <label class="yan"><input type="checkbox" name="txDirectOnly"> Yalnız doğrudan duyulan alıcılar (digi üzerinden gelenler hariç)</label>
+      <p class="not">Uzaklık, alıcının bilinen son konumu ile iGate konumu arasında ölçülür. Konumu bilinmeyen alıcı RF'te duyulduğu için yakın sayılır. Uzaklık ya da digi yüzünden aktarılmayan mesajlar günlükte nedeniyle görünür. Yalnız mesajlar aktarılır, gönderen RF'te duyuluyorsa aktarılmaz; mesajı aktarılan gönderenin bir sonraki konumu da bir kez aktarılır. En çok 6 paket art arda, sonra 10 saniyede bir. Paket 115 karaktere sığmalı ve Türkçe harf içermemeli. Bu ayar açıkken iGate sembolü olarak <code>I&amp;</code> seçin.</p>
+      <details class="more"><summary>Gelişmiş · Uyarı istasyonlarını RF'e aktar</summary>
+      <div class="alanlar">
+        <label>Çağrılar (virgülle, en çok 10; ör. YM2UDM)<input name="rfFwdCalls" placeholder="YM2UDM" autocapitalize="characters"></label>
+        <label>Aynı paket en erken kaç dakikada bir (1-1440)<input name="rfFwdMin" type="number" min="1" max="1440"></label>
+      </div>
+      <p class="not">Bu istasyonların APRS-IS'teki <b>her paketi</b> (deprem / fırtına uyarısı nesneleri, bültenler, konum, hava durumu) uzakta olsalar da RF'e aktarılır. Yukarıdaki mesaj aktarımı kapalı olsa da çalışır. SSID'siz yazılan çağrı tüm SSID'leri kapsar (YM2UDM = YM2UDM-*). APRS-IS filtresine kendiliğinden eklenir. APRS-IS'te birkaç dakikada bir tekrarlanan aynı paket bu süre dolmadan yeniden gönderilmez; içeriği değişen paket hemen gider. Türkçe harfler ASCII'ye çevrilir, 115 karakteri aşan paketin sonu kesilir. Hız sınırı mesajlarla ortaktır. Gönderen RF'te zaten duyuluyorsa aktarılmaz.</p>
+      </details><div class="alanlar">
+        <label>RF beacon aralığı (dakika, 0 = kapalı)<input name="rfBeaconMin" type="number" min="0" max="1440"></label>
+      </div>
+      <p class="not">iGate konumu, sembolü ve yorumu telsizden RF'te de gönderilir, ama <b>telsizin çağrı işaretiyle</b>. iGate ile telsiz aynı çağrıyı kullanmıyorsa ya da telsizin kendi konum gönderimi (TR) açıksa genellikle gerekmez.</p>
+      <div class="arac"><button class="ana" type="submit">Kaydet</button><span class="mesaj"></span></div>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <form class="ayar" id="fDeneme">
+      <label>Deneme paketi (bilgi alanı)<input name="bilgi" maxlength="115" value=">TA1FM Bridge RF test"></label>
+      <div class="arac"><button type="submit">Telsizden gönder</button><span class="mesaj"></span></div>
+      <p class="not">Telsizin bağlı olup yeni yazılımı desteklediğini sınamak için. Örnek: <code>&gt;durum metni</code>. Sonuç paket günlüğünde <b>RF TX</b> olarak görünür.</p>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>AFSK ve ESP digi · GPIO34</h2>
+    <p class="not">Telsizin ses çıkışı ESP'ye bağlıysa ESP paketleri kendisi de çözer ve telsizin çözdükleriyle birlikte APRS-IS'e aktarır. Aynı paketi ikisi de çözerse bir kez aktarılır. Telsizin kendi çözücüsünün kaçırdığı paketler (ör. bazı cihazların sinyali) böylece yakalanır. Gönderme yine telsizdedir.</p>
+    <form class="ayar" id="fAfsk">
+      <label class="yan"><input type="checkbox" name="afskOn"> Yazılım çözücü açık</label>
+      <label class="yan"><input type="checkbox" name="afskFix"> Bit düzeltme: CRC'si tutmayan zayıf paketi tek ton hatasını düzelterek kurtarmayı dene (~1 dB kazanç; çok seyrek de olsa bozuk paket geçirebilir)</label>
+      <label class="yan"><input type="checkbox" name="digiOn"> ESP destekli digipeater: telsizin çözemediği paketleri telsiz tekrarlasın</label>
+      <div class="alanlar">
+        <label>Digi çağrısı (boş = telsizin çağrısı)<input name="digiCall" autocapitalize="characters"></label>
+      </div>
+      <p class="not">Telsiz yazılımı <b>AT V0-38</b> (TXR komutu) gerekir. ESP'nin çözdüğü paketi 2 saniye bekletir; telsiz aynı paketi kendisi çözdüyse (seri porttan verdiyse) bırakır, çünkü telsizin DG'si onu zaten tekrarlar. Çözemediyse telsizin digi kurallarıyla (WIDE1-1, WIDE2-N; kendi paketi, yolda zaten tekrarlanmış, son 30 s'de tekrarlanmış olanlar hariç) yolu düzenleyip telsize verir; paket gönderenin kendi çağrısıyla, <code>ÇAĞRI*</code> yoluyla çıkar. İnternet gerekmez. Telsizde <b>APRS DG ve APRS IG açık</b> olmalı (IG kapalıysa ESP telsizin paketi çözdüğünü göremez, paket iki kez tekrarlanabilir). Yola yazılan çağrı telsizinkiyle aynı olmalı: boş bırakırsanız Telsiz bölümündeki “Telsizden oku” ile okunan çağrı kullanılır.</p>
+      <div class="arac"><button class="ana" type="submit">Kaydet</button><span class="mesaj"></span></div>
+    </form>
+    <p class="not" id="afskDurum"></p>
+  </section>
+
+  <section class="kart">
+    <h2>Telsiz ses girişi (tanı)</h2>
+    <p class="not">Telsizin opsiyon konektöründeki ses çıkışı (bacak 4, 770 mVrms, susturmadan önce) GPIO34 girişine aşağıdaki devreyle bağlıysa seviyeyi ölçer, kısa bir kayıt alır. Ses: 100 nF + seri 10 kΩ, ADC pininde 3,3 V ve GND'ye 10 kΩ + 10 kΩ (1,65 V'a oturtma). Doğrudan bağlamayın.</p>
+    <div class="arac"><button id="sesOlc">Seviyeyi ölç</button><span class="mesaj" id="sesMesaj"></span></div>
+    <p class="not" id="sqlLive"></p><p class="not" id="sesSonuc"></p>
+    <div class="arac">
+      <label style="margin:0">Süre (s) <input id="sesSure" type="number" min="1" max="60" value="15" style="width:70px"></label>
+      <button id="sesKayit">Kaydet ve indir (WAV)</button>
+    </div>
+    <p class="not">Kayıt sürerken panel ve telsizin satırları bekler (en çok 60 s); yazılım çözücü çalışmaya devam eder. WAV: sol kanal ses, sağ kanal GPIO35 susturma bilgisi (aktif düşük, 3,3 V hattına 10 kΩ gerekli). Kaydı alırken paketleri gönderin.</p>
+  </section>
+
+  <section class="kart">
+    <h2>Nesneler</h2>
+    <p class="not">Toplantı yeri, röle, etkinlik gibi noktaları APRS nesnesi olarak yayımlayın. APRS-IS'e iGate çağrısıyla, RF'e telsizin çağrısıyla (telsiz AT V0-37+) gider. Silinen ya da kapatılan nesne için silme paketi gönderilir, haritalardan kalkar. <span id="nZaman"></span></p>
+    <div class="tablo">
+      <table>
+        <thead><tr><th></th><th>Ad</th><th>Yol</th><th>Aralık</th><th>Son gönderim</th><th>Yorum</th><th></th></tr></thead>
+        <tbody id="nListe"></tbody>
+      </table>
+    </div>
+    <form class="ayar" id="fNesne" style="margin-top:12px">
+      <h3 id="nBaslik" style="margin:4px 0">Yeni nesne</h3>
+      <input type="hidden" name="i" value="">
+      <div class="alanlar">
+        <label>Ad (en çok 9 karakter)<input name="ad" maxlength="9" required placeholder="TOPLANTI"></label>
+        <label>Enlem<input name="lat" inputmode="decimal" required placeholder="40.85580"></label>
+        <label>Boylam<input name="lon" inputmode="decimal" required placeholder="26.63500"></label>
+      </div>
+      <div class="alanlar">
+        <label>Sembol
+          <select id="nSymHazir">
+            <option value="/[">/[ · insan / toplantı</option>
+            <option value="/r">/r · röle (repeater)</option>
+            <option value="/-">/- · ev</option>
+            <option value="/;">/; · kamp / etkinlik</option>
+            <option value="/+">/+ · ilk yardım</option>
+            <option value="/o">/o · EOC</option>
+            <option value="\a">\a · ARES / ACİL</option>
+            <option value="/h">/h · hastane</option>
+            <option value="">elle…</option>
+          </select>
+        </label>
+        <label>Tablo / kod<span style="display:flex;gap:6px;align-items:center"><input name="symTable" maxlength="1" style="width:52px" value="/"><input name="symCode" maxlength="1" style="width:52px" value="["><span id="nSymOn"></span></span></label>
+        <label>Aralık (dakika, 0 = yalnız elle)<input name="dk" type="number" min="0" max="1440" value="30"></label>
+      </div>
+      <label>Yorum (en çok 43 karakter, Türkçe harfler ASCII'ye çevrilir)<input name="yorum" maxlength="43" placeholder="Pazar 10:00 kulüp toplantısı 145.500"></label>
+      <div id="nHarita"></div>
+      <p class="not">Haritaya tıklayarak konum seçin.</p>
+      <label class="yan"><input type="checkbox" name="is" checked> APRS-IS'e gönder</label>
+      <label class="yan"><input type="checkbox" name="rf"> RF'e gönder (telsizden, AT V0-37+)</label>
+      <label class="yan"><input type="checkbox" name="acik" checked> Yayında</label>
+      <p class="not mono" id="nOnizleme"></p>
+      <div class="arac"><button class="ana" type="submit">Kaydet</button><button type="button" id="nYeni">Yeni</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>Deprem uyarıları · YM2UDM</h2>
+    <form class="ayar" id="fQuake">
+      <div class="alanlar">
+        <label class="yan"><input type="checkbox" name="quakeOn"> Uyarıları göster</label>
+        <label>En düşük büyüklük<input type="number" name="minimum" min="0" max="9.9" step="0.1" required></label>
+      </div>
+      <p class="not">RF ve APRS-IS üzerinden alınan YM2UDM nesneleri. Eşik yalnızca uyarı bandını etkiler. Son 15 kayıt bu tarayıcıda tutulur. Erken uyarı hizmeti değildir.</p>
+      <div class="arac"><button type="submit" class="ana">Kaydet</button><span role="status" class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>WiFi</h2>
+    <form class="ayar" id="fWifi">
+      <div class="agSatir"><label>Çevredeki ağlar<select id="wifiListe"><option value="">Taranıyor…</option></select></label><button type="button" id="wifiTara">Yeniden tara</button></div>
+      <div class="agSatir"><label>Ana ağ · SSID<input name="wifiSsid" maxlength="32" spellcheck="false" autocapitalize="off"></label><label>Şifre<input type="password" data-secret name="wifiPass" autocomplete="new-password" placeholder="Değişmediyse boş bırakın"></label><button type="button" data-ag="wifiSsid" data-pw="wifiPass">Ağı kullan</button></div>
+      <div class="agSatir"><label>Yedek ağ 2 · SSID<input name="ss2" maxlength="32" spellcheck="false" autocapitalize="off"></label><label>Şifre<input type="password" data-secret name="pw2" autocomplete="new-password" placeholder="Değişmediyse boş bırakın"></label><button type="button" data-ag="ss2" data-pw="pw2">Ağı kullan</button></div>
+      <div class="agSatir"><label>Yedek ağ 3 · SSID<input name="ss3" maxlength="32" spellcheck="false" autocapitalize="off"></label><label>Şifre<input type="password" data-secret name="pw3" autocomplete="new-password" placeholder="Değişmediyse boş bırakın"></label><button type="button" data-ag="ss3" data-pw="pw3">Ağı kullan</button></div>
+      <div class="agSatir"><label>Cihaz adı (.local)<input name="host"></label><label class="yan"><input type="checkbox" id="showPw"> Yazdığım şifreleri göster</label></div>
+      <p class="not">Kaydedince cihaz yeniden başlar. Ağa bağlanamazsa 20 saniye sonra kurulum ağını açar: <b>TA1FM-Bridge-xxxx</b>, şifre Sistem bölümünden değiştirilebilir, adres <code>192.168.4.1</code>.</p>
+      <div class="arac"><button class="ana" type="submit">Kaydet ve yeniden başlat</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>LED'ler</h2>
+    <p class="not">Her LED'i bir GPIO'ya bağlayın: GPIO → 330 Ω direnç → LED (+) · LED (−) → GND. Boş bırakılan LED kullanılmaz. <b>Ters</b>: LED, pin LOW olunca yanıyorsa. <span id="ledKart"></span></p>
+    <form class="ayar" id="fLed">
+      <div class="tablo"><table>
+        <thead><tr><th>LED</th><th>Ne gösterir</th><th>GPIO</th><th>Ters</th></tr></thead>
+        <tbody id="ledSatir"></tbody>
+      </table></div>
+      <div class="arac"><button class="ana" type="submit">Kaydet</button><button type="button" id="ledOneri">Önerilen pinler</button><button type="button" id="ledTest">LED'leri sına</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>Sistem</h2>
+    <form class="ayar" id="fSifre">
+      <div class="alanlar">
+        <label>Yeni kurulum ağı şifresi<input type="password" name="apKey" minlength="8" maxlength="63" autocomplete="new-password" placeholder="8–63 ASCII karakter"></label>
+        <label>Yeni yönetici şifresi (kullanıcı: admin)<input name="adminPass" type="password" minlength="6" autocomplete="new-password"></label>
+      </div>
+      <div class="arac"><button class="ana" type="submit">Şifreyi değiştir</button><span class="mesaj"></span></div>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <div class="arac">
+      <button id="yeniden">Yeniden başlat</button>
+      <button id="fabrika" class="tehlike">Fabrika ayarları</button>
+      <span class="mesaj" id="sMesaj"></span>
+    </div>
+    <p class="not"><b>Fabrika ayarlarına dönmek için</b> ESP32 kartındaki BOOT düğmesini cihaz çalışırken 8 saniye basılı tutun. <b>Tüm ayarlar silinir.</b></p>
+    <p class="not"><b>Şifrenizi unutursanız</b> telsizin APRS ekranındayken 9 tuşuna 3 saniye basılı tutun. Panel ve kurulum ağı (AP) şifreleri sırasıyla telsiz ekranında görüntülenir.</p>
+    </section>
+
+  <section class="kart">
+    <h2>ESP ayar yedeği</h2>
+    <p class="not">JSON yedeği istasyon, bağlantı, ağ adları, yayın, LED, pin ve nesneleri içerir. Şifreleri ve telsiz EEPROM'unu içermez. Geri yükleme mevcut nesneleri değiştirir.</p>
+    <div class="arac"><button id="backup">JSON indir</button><input type="file" id="restoreFile" accept=".json"><button id="restore">Geri yükle</button></div>
+    <label class="yan"><input type="checkbox" id="restoreWifi"> Wi-Fi ağ adlarını da yükle (değişen ağların şifrelerini yeniden girin)</label>
+    <p id="backupMsg" role="status"></p>
+  </section>
+
+  <section class="kart"><h2>ESP32 güncelleme</h2><p class="not">OTA dosyasını seçin. merged.bin ve telsiz yazılımı burada kullanılmaz.</p>
+    <form class="ayar" id="fOta">
+      <label>ESP32 OTA uygulaması (.bin)<input type="file" name="firmware" accept=".bin" required></label>
+      <div class="arac"><button type="submit">Yükle</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>Telsiz (ASELSAN 4021 / 4025)</h2>
+    <form class="ayar" id="fPin">
+      <div class="alanlar">
+        <label>ESP32 RX pini (telsiz <b>Tx Veri</b>'den gelir)<input name="radioRx" type="number" min="0" max="39" required></label>
+        <label>ESP32 TX pini (telsiz <b>Rx Veri</b>'ye gider)<input name="radioTx" type="number" min="0" max="39" required></label>
+      </div>
+      <p class="not" id="pinNot">Telsiz MAX3232 üzerinden bağlanır, 9600 baud. Kaydedince yeniden başlatma gerekmez.</p>
+      <div class="arac"><button class="ana" type="submit">Pinleri kaydet</button><button type="button" id="pinVars">Varsayılana dön</button><span class="mesaj"></span></div>
+    </form>
+    <p class="not">Telsizin APRS ayarlarını seri port üzerinden okur ve yazar. Bunun için ESP32 TX → MAX3232 → telsiz <b>Rx Veri</b> hattının bağlı olması gerekir. Digipeater (RF'te tekrar) telsizin kendisi tarafından yapılır. APRS düzenleyicisinden kaydedilen ayar EEPROM'a yazılır ve yeniden başlatılınca uygulanır. Telsiz APRS ekranında kapandıysa yine APRS ekranında açılır.</p>
+    <div class="arac">
+      <button type="button" id="tIP" title="DEV2 ve sonrası · APRS ekranında 0 tuşuyla da gösterilir">IP’yi telsizde göster</button>
+      <button id="tOku">Telsizden oku</button>
+      <button id="tPing">Bağlantıyı sına</button>
+      <button id="ayniCagri" hidden title="Haritada telsiz ve iGate tek istasyon görünür">Bu çağrı işaretini iGate için de kullan</button>
+      <span class="mesaj" id="tMesaj"></span>
+    </div>
+    <dl class="bilgi" id="tBilgi"></dl>
+    <p class="not">AT V0-42 telsizde APRS ekranında 9 tuşunu 3 saniye tutarak panel ve AP şifrelerini görebilirsiniz. Fiziksel erişimi olan kişiler de görebilir.</p>
+    <p class="not">DG, TR ve IG için önce Telsizden oku. Hızlı ayar yalnız bu seçimleri yazar. Dosya gerekmez.</p>
+    <form class="ayar" id="fTelsiz" hidden style="margin-top:12px">
+      <label class="yan"><input type="checkbox" name="dg"> APRS DG: digipeater (duyulan paketleri WIDE1-1 / WIDE2-n ile RF'te tekrarla)</label>
+      <label class="yan"><input type="checkbox" name="tr"> APRS TR: telsiz kendi konumunu belirlenen aralıkta RF'te gönderir</label>
+      <label class="yan"><input type="checkbox" name="ig"> APRS IG · RF paketlerini seri porta aktar</label>
+      <p class="not">Digipeater kendiliğinden gönderme yapan bir verici istasyonudur. Yalnız amatör telsiz lisansıyla ve izinli APRS frekansında çalıştırın.</p>
+      <div class="arac"><button class="ana" type="submit" disabled>Telsize yaz</button><span class="mesaj"></span></div>
+    </form>
+  </section>
+
+  <section class="kart">
+<h2 id="eeTitle">EEPROM · 4021</h2><p class="not">Kanallar ve APRS aynı taslakta tutulur. Yazarken iki bölümdeki değişiklikler birlikte uygulanır.</p>
+<p class="not">Önce 2 KB yedeği bilgisayara kaydedin. Dosya açma yalnızca ilk 20 kanal ve APRS taslağını değiştirir. P40 yalnız kanalları taşır. Kalibrasyon korunur.</p>
+<button class="ana" id="eeRead">EEPROM oku ve BIN indir</button><p id="eeMsg" role="status"></p>
+<div class="ayar" id="eeForm" hidden>
+<div class="arac"><input type="file" id="file33" accept=".bin,.p40"><button id="load33">Taslağa aktar</button><button id="pSave">20 kanalı P40 indir</button></div>
+<div id="channelPane"><div class="arac"><button onclick="page33(0)">Kanallar 1–10</button><button onclick="page33(1)">11–20</button><button type="button" id="jumpRadioAprs">APRS</button></div>
+<div style="overflow:auto"><table style="min-width:740px"><thead><tr><th>No</th><th>Ad</th><th>TX MHz</th><th>RX MHz</th><th>TX ton</th><th>RX ton</th><th>TOT</th><th>HPRF</th><th>ANI</th><th>Tara</th></tr></thead><tbody id="rows33"></tbody></table></div>
+</div><div id="apPane"><h2>Telsiz APRS</h2><p class="not" id="apNote"></p>
+<div class="alanlar" id="apFields"></div>
+<label class="yan"><input type="checkbox" id="apEdit"> Formdaki APRS değerlerini taslağa uygula</label>
+</div><p class="not">IG kapalıysa ESP seri paket alamaz. TR ve DG açıldığında telsiz yayın yapabilir. Yazma sırasında gücü kesmeyin.</p>
+<button class="tehlike" id="eeWrite">Kanal ve APRS taslağını yaz ve doğrula</button>
+</div></section>
+
+  <section class="kart">
+<h2>Firmware yedeği</h2><button id="readFlash33">Flash oku</button> <span id="progress33"></span>
+<div id="dl33" hidden><button id="bin33">128 KiB BIN indir</button><button id="hex33">HEX indir</button></div>
+<p><a href="#eeprom">EEPROM yedeğine git</a></p>
+</section>
+
+  <section class="kart">
+    <h2>4021 yazılımı · denetleme ve yükleme</h2>
+    <p class="uyari warn">Sorumluluk Kullanıcıya aittir. Önce yönetici şifresini değiştirin, EEPROM yedeği alın ve Telsizden oku ile bağlantıyı doğrulayın. Yazma yalnız 128 KiB AT BIN içindir. Yanlış dosya veya güç kesintisi telsizi çalışmaz duruma getirebilir. Motorola S-record HEX önce BIN’e dönüştürülür. Hata olursa gücü kesmeyin, kurtarma için aynı dosyayla tekrar deneyin.</p>
+    <form class="ayar" id="fTy">
+      <label>Yazılım dosyası (.bin, adres 0'dan; ya da Motorola S-record .HEX)<input type="file" name="dosya" accept=".bin,.hex,.HEX,.s19,.s28,.srec" required></label>
+      <div class="arac"><button type="submit">ESP'ye al ve denetle</button><span class="mesaj"></span></div>
+    </form>
+    <p id="tyDosya" class="not"></p>
+    <div class="arac"><button id="tyYaz" class="tehlike" disabled>Telsize yaz</button><span class="mesaj" id="tyMesaj"></span></div>
+    <progress id="tyIlerleme" max="1" value="0" style="width:100%;display:none;margin-top:8px"></progress>
+    <p id="tyDurum" class="not"></p>
+  </section>
+</div></main>
+<footer class="alt credits"><div><span>Yararlanılan kaynaklar</span><a href="https://github.com/furkanesmeyar/aselsan-igate">Furkan Esmeyar · TA1XF (MIT)</a><a href="https://github.com/barisdinc/ASELSAN_4000">Barış Dinç · yATOLYE</a></div><span>TA1FM Aselsan Bridge APRS Panel · Serhat Derman</span></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/app.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+$('parser').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+ const p=await A.post('/api/tnc2-test',{line:$('sampleLine').value});
+ $('parsedResult').textContent=p.src+' → '+p.dst+' · '+(p.located?p.lat+', '+p.lon:'Konum yok')+' · '+p.info;
+ }catch(err){$('parsedResult').textContent=err.message}
+};
+let ayar = null, konumIsaret = null;
+
+function mesaj(el, ok, t) { el.className = 'mesaj ' + (ok ? 'ok' : 'bad'); el.textContent = t; }
+function formVeri(f, alanlar) {
+  const o = {};
+  for (const n of alanlar) {
+    const el = f.elements[n];
+    o[n] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : (el.type==='password'||el.hasAttribute('data-secret'))?el.value:el.value.trim();
+  }
+  return o;
+}
+function gonderici(id, alanlar, sonra) {
+  const f = $(id);
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const m = f.querySelector('.mesaj'), btn = f.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      const r = await A.post('/api/ayar', formVeri(f, alanlar));
+      mesaj(m, true, r.mesaj || 'Kaydedildi');
+      if (sonra) sonra();
+      else yukle();
+    } catch (e) { mesaj(m, false, e.message); }
+    btn.disabled = false;
+  };
+}
+
+// iGate passcode algoritması (cihazdakiyle aynı), bilgi amaçlı
+function passcode(call) {
+  const c = call.toUpperCase().split('-')[0];
+  let h = 0x73e2;
+  for (let i = 0; i < c.length; i += 2) { h ^= c.charCodeAt(i) << 8; if (i + 1 < c.length) h ^= c.charCodeAt(i + 1); }
+  return h & 0x7fff;
+}
+function passNot() {
+  const f = $('fKimlik'), c = f.elements.call.value.trim();
+  $('passNot').textContent = c ? 'Bu çağrı için hesaplanan passcode: ' + passcode(c) + '. Otomatik uygulanır.' : '';
+}
+function symGuncelle() {
+  const f = $('fKimlik');
+  $('symOn').innerHTML = A.sym(f.elements.symTable.value + f.elements.symCode.value);
+  const v = f.elements.symTable.value + f.elements.symCode.value;
+  const opt = Array.from($('symHazir').options).find(o => o.value === v);
+  $('symHazir').value = opt ? v : '';
+}
+
+const kh = L.map('konumHarita').setView([39, 35], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(kh);
+kh.on('click', e => {
+  const f = $('fKimlik');
+  f.elements.lat.value = e.latlng.lat.toFixed(5);
+  f.elements.lon.value = e.latlng.lng.toFixed(5);
+  isaretle();
+});
+function isaretle() {
+  const f = $('fKimlik'), la = parseFloat(f.elements.lat.value), lo = parseFloat(f.elements.lon.value);
+  if (isNaN(la) || isNaN(lo) || (la === 0 && lo === 0)) return;
+  if (!konumIsaret) konumIsaret = L.marker([la, lo]).addTo(kh); else konumIsaret.setLatLng([la, lo]);
+}
+
+async function yukle() {
+  ayar = await A.get('/api/ayar');
+  $('fQuake').elements.quakeOn.checked=ayar.quakeOn;
+  $('fQuake').elements.minimum.value=(ayar.quakeMin/10).toFixed(1);
+  const k = $('fKimlik').elements;
+  k.call.value = ayar.call; k.passcode.value = ayar.passcode >= 0 ? ayar.passcode : '';
+  $('fStatus').elements.statusText.value=ayar.statusText||'';
+  $('fStatus').elements.statusMin.value=ayar.statusMin||0;
+  k.beaconMin.value = ayar.beaconMin; k.lat.value = ayar.lat || ''; k.lon.value = ayar.lon || '';
+  k.symTable.value = ayar.symTable; k.symCode.value = ayar.symCode; k.comment.value = ayar.comment; k.gateOn.checked = ayar.gateOn;
+  { const a = $('fAfsk').elements; a.afskOn.checked = ayar.afskOn; a.afskOn.disabled = !ayar.afskVar; a.afskFix.checked = ayar.afskFix; a.afskFix.disabled = !ayar.afskVar; a.digiOn.checked = ayar.digiOn; a.digiOn.disabled = !ayar.afskVar;
+    a.digiCall.value = ayar.digiCall || ''; a.digiCall.placeholder = ayar.telsizCagri ? 'telsizden: ' + ayar.telsizCagri : 'telsizden okunmadı'; }
+  const t = $('fTx').elements; t.autoAck.checked=ayar.autoAck; t.txOn.checked = ayar.txOn; t.rfBeaconMin.value = ayar.rfBeaconMin;
+  t.rfFwdCalls.value = ayar.rfFwdCalls || ''; t.rfFwdMin.value = ayar.rfFwdMin; t.txMaxKm.value = ayar.txMaxKm; t.txHeardMin.value = ayar.txHeardMin; t.txDirectOnly.checked = ayar.txDirectOnly;
+  const i = $('fIs').elements; i.isServer.value = ayar.isServer; i.isPort.value = ayar.isPort; i.isFilter.value = ayar.isFilter;
+  const pf = $('fPin').elements; pf.radioRx.value = ayar.radioRx; pf.radioTx.value = ayar.radioTx;
+  $('pinNot').innerHTML = 'Telsiz MAX3232 üzerinden bağlanır, 9600 baud. Bu kartın (' + A.esc(ayar.kart) + ') varsayılanı: RX GPIO ' +
+    ayar.radioRxVars + ', TX GPIO ' + ayar.radioTxVars + '. Kaydedince yeniden başlatma gerekmez. RX ile TX ters takıldıysa iki değeri yer değiştirmeniz yeterli.';
+  const w = $('fWifi').elements; w.ss2.value=ayar.ss2; w.ss3.value=ayar.ss3; w.wifiSsid.value = ayar.wifiSsid; w.host.value = ayar.host;
+  w.wifiPass.placeholder = ayar.wifiPassVar ? 'kayıtlı (değiştirmek için yazın)' : 'şifre yok';
+  passNot(); symGuncelle(); isaretle(); ledCiz();
+  if (ayar.lat || ayar.lon) kh.setView([ayar.lat, ayar.lon], 11);
+  if ((ayar.lat || ayar.lon) && !nIsaret) nh.setView([ayar.lat, ayar.lon], 11);
+  const u = [];
+  if(ayar.varsayilanAP) u.push('<div class="uyari warn">Kurulum ağı varsayılan şifreyi kullanıyor. Sistem bölümünden değiştirin.</div>');
+  if (ayar.varsayilanSifre) u.push('<div class="uyari bad">Yönetici şifresi hâlâ varsayılan. Aşağıdaki Sistem bölümünden değiştirin.</div>');
+  if (!ayar.call || /^N0CALL/i.test(ayar.call)) u.push('<div class="uyari">Önce çağrı işaretinizi girin. iGate için genellikle -10 SSID kullanılır (ör. TA1FM-10).</div>');
+  $('uyarilar').innerHTML = u.join('');
+}
+
+$('fKimlik').elements.call.oninput = passNot;
+$('fKimlik').elements.symTable.oninput = $('fKimlik').elements.symCode.oninput = symGuncelle;
+$('fKimlik').elements.lat.onchange = $('fKimlik').elements.lon.onchange = isaretle;
+$('symHazir').onchange = () => {
+  const v = $('symHazir').value, f = $('fKimlik');
+  if (v.length === 2) { f.elements.symTable.value = v[0]; f.elements.symCode.value = v[1]; }
+  symGuncelle();
+};
+// Çevredeki WiFi ağları: listeden seçilen ad SSID kutusuna yazılır
+function guc(r) { return r >= -60 ? 'çok iyi' : r >= -70 ? 'iyi' : r >= -80 ? 'zayıf' : 'çok zayıf'; }
+async function wifiTara(yeni) {
+  const sel = $('wifiListe'), btn = $('wifiTara');
+  btn.disabled = true;
+  sel.innerHTML = '<option value="">taranıyor…</option>';
+  try {
+    let r = await A.get('/api/wifi/tara' + (yeni ? '?yeni=1' : ''));
+    for (let i = 0; r.tarama && i < 20; i++) {
+      await new Promise(ok => setTimeout(ok, 1000));
+      r = await A.get('/api/wifi/tara');
+    }
+    const ag = r.aglar || [];
+    const secili = $('fWifi').elements.wifiSsid.value;
+    sel.innerHTML = '<option value="">' + (ag.length ? ag.length + ' ağ bulundu, seçin' : 'ağ bulunamadı') + '</option>' +
+      ag.map(a => '<option value="' + A.esc(a.ad) + '"' + (a.ad === secili ? ' selected' : '') + '>' + A.esc(a.ad) +
+        ' (' + guc(a.rssi) + ', ' + a.rssi + ' dBm, kanal ' + a.kanal + (a.acik ? ', şifresiz' : '') + ')</option>').join('');
+  } catch (e) { sel.innerHTML = '<option value="">tarama başarısız: ' + A.esc(e.message) + '</option>'; }
+  btn.disabled = false;
+}
+$('showPw').onchange=()=>document.querySelectorAll('#fWifi [data-secret]').forEach(e=>e.type=$('showPw').checked?'text':'password');
+document.querySelectorAll('#fWifi [data-ag]').forEach(b=>b.onclick=()=>{
+  const v=$('wifiListe').value,w=$('fWifi').elements;
+  if(!v){$('wifiListe').focus();return}
+  if(w[b.dataset.ag].value!==v)w[b.dataset.pw].value='';
+  w[b.dataset.ag].value=v;
+  w[b.dataset.pw].focus();
+});
+$('wifiTara').onclick = () => wifiTara(true);
+
+gonderici('fStatus',['statusText','statusMin']);
+gonderici('fKimlik', ['call', 'passcode', 'beaconMin', 'lat', 'lon', 'symTable', 'symCode', 'comment', 'gateOn']);
+gonderici('fPin', ['radioRx', 'radioTx']);
+$('pinVars').onclick = () => {
+  const f = $('fPin').elements;
+  f.radioRx.value = ayar.radioRxVars; f.radioTx.value = ayar.radioTxVars;
+  mesaj($('fPin').querySelector('.mesaj'), true, 'Varsayılan yazıldı. Pinleri kaydet ile onaylayın.');
+};
+$('fQuake').onsubmit=async e=>{
+ e.preventDefault();
+ const f=e.currentTarget,btn=f.querySelector('button'),m=f.querySelector('.mesaj');
+ btn.disabled=true;
+ try{await A.post('/api/ayar',{quakeOn:+f.elements.quakeOn.checked,quakeMin:Math.round(f.elements.minimum.valueAsNumber*10)});mesaj(m,true,'Kaydedildi')}
+ catch(err){mesaj(m,false,err.message)}finally{btn.disabled=false}
+};
+gonderici('fIs', ['isServer', 'isPort', 'isFilter']);
+gonderici('fAfsk', ['afskOn', 'afskFix', 'digiOn', 'digiCall'], afskYenile);
+gonderici('fTx', ['autoAck','txOn', 'txMaxKm', 'txHeardMin', 'txDirectOnly', 'rfFwdCalls', 'rfFwdMin', 'rfBeaconMin']);
+$('fDeneme').onsubmit = async ev => {
+  ev.preventDefault();
+  const f = $('fDeneme'), m = f.querySelector('.mesaj'), btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try { mesaj(m, true, (await A.post('/api/telsiz/gonder', { bilgi: f.elements.bilgi.value })).mesaj); }
+  catch (e) { mesaj(m, false, e.message); }
+  btn.disabled = false;
+};
+gonderici('fWifi', ['wifiSsid', 'wifiPass','ss2','pw2','ss3','pw3', 'host'], () => {});
+gonderici('fSifre', ['adminPass','apKey'], () => { const f=$('fSifre'); const wait=f.elements.apKey.value?5500:700; f.reset(); setTimeout(()=>location.reload(),wait); });
+
+// Telsiz
+function telsizCiz(t, ticket) {
+  const b = t && t.bilgi;
+  if (!b) { $('tBilgi').innerHTML = ''; return; }
+  const ev = v => v ? '<span class="etiket ok">açık</span>' : '<span class="etiket muted">kapalı</span>';
+  $('tBilgi').innerHTML = [
+    ['Çağrı işareti', A.esc(b.cagri) + (b.gecerli ? '' : ' <span class="etiket warn">APRS bölümü boş: firmware varsayılanı</span>')],
+    ['Sembol', A.sym(b.sembol, 'k') + ' <code>' + A.esc(b.sembol) + '</code>'],
+    ['Konum', A.esc(b.enlem + ' ' + b.boylam)],
+    ['Otomatik aralık', b.aralik ? b.aralik + ' s' : 'kapalı'],
+    ['Yorum', A.esc(b.yorum)],
+    ['APRS ekranı', b.aprsEkrani ? '<span class="etiket ok">evet</span>' : '<span class="etiket bad">hayır: telsizde [m]×4 [s] ile APRS ekranına girin</span>'],
+    ['Digipeater (DG)', ev(b.dg)], ['İzleyici (TR)', ev(b.tr)], ['IGate çıkışı (IG)', ev(b.ig)],
+  ].map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('');
+  $('fTelsiz').hidden=!ticket;
+  $('fTelsiz').dataset.ticket=ticket||'';
+  $('fTelsiz').elements.ig.checked=b.ig;
+  $('fTelsiz').querySelector('button').disabled=!b.gecerli||!b.bayrakGecerli;
+  $('fTelsiz').dataset.original=String(+b.tr+2*(+b.dg)+4*(+b.ig));
+  $('ayniCagri').hidden = !b.gecerli;
+  $('ayniCagri').onclick = () => {
+    const f = $('fKimlik').elements;
+    f.call.value = b.cagri;
+    if (b.dg) { f.symTable.value = 'I'; f.symCode.value = '#'; }
+    passNot(); symGuncelle();
+    switchPanel("genel");
+    f.call.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    mesaj($('fKimlik').querySelector('.mesaj'), true, 'Çağrı işareti telsizden alındı. Kaydet ile onaylayın.');
+  };
+  $('fTelsiz').elements.dg.checked = b.dg;
+  $('fTelsiz').elements.tr.checked = b.tr;
+}
+async function telsizIs(btn, url, data, sonra) {
+  btn.disabled = true;
+  mesaj($('tMesaj'), true, 'Telsizle konuşuluyor…');
+  try { const r = await A.post(url, data); mesaj($('tMesaj'), true, r.mesaj || 'Tamam'); if (sonra) sonra(r); }
+  catch (e) { mesaj($('tMesaj'), false, e.message); }
+  btn.disabled = false;
+}
+$('tIP').onclick = () => telsizIs($('tIP'), '/api/telsiz/ip', {});
+$('tOku').onclick = () => {
+  $('fTelsiz').hidden=true;
+  telsizIs($('tOku'), '/api/telsiz/oku', {}, r => {
+    telsizCiz(r.telsiz,r.flagsTicket);
+    if($('fTelsiz').querySelector('button').disabled)mesaj($('tMesaj'),false,'APRS alanı geçersiz. Hızlı yazma kapalı.');
+  });
+};
+$('tPing').onclick = () => telsizIs($('tPing'), '/api/telsiz/ping', {});
+$('fTelsiz').onsubmit = async ev => {
+  ev.preventDefault();
+  const f=ev.currentTarget, before=f.dataset.original, ticket=f.dataset.ticket;
+  const [tr,dg,ig]=['tr','dg','ig'].map(k=>+f.elements[k].checked);
+  const m=f.querySelector('.mesaj');
+  if(tr+2*dg+4*ig===+before)return mesaj(m,true,'Değişiklik yok.');
+  if(!confirm('DG '+(dg?'açık':'kapalı')+' · TR '+(tr?'açık':'kapalı')+' · IG '+(ig?'açık':'kapalı')+
+    (!ig?'\nIG kapalıyken seri paket aktarımı durur ve ESP digi bekler.':'')+
+    (tr||dg?'\nTelsiz RF yayını yapabilir.':'')+
+    (eeToken?'\nAçık EEPROM taslağı kapanacak.':'')+
+    '\nSeçimler yazılsın ve telsiz yeniden başlatılsın mı?'))return;
+  $('tOku').disabled=true;
+  for(const el of f.elements)el.disabled=true;
+  mesaj(m,true,'Yazılıyor ve doğrulanıyor…');
+  try {
+    const r=await A.post('/api/telsiz/bayrak',{before,ticket,tr,dg,ig});
+    mesaj($('tMesaj'),true,r.mesaj+' Yeniden açıldığında Telsizden oku ile kontrol edin.');
+    eeToken=''; $('eeForm').hidden=true; $('eeMsg').textContent='Düzenleme için yeniden EEPROM okuyun.';
+  }catch(e){mesaj($('tMesaj'),false,e.message+' Yeniden okuyun.')}
+  finally{
+    f.hidden=true; $('tBilgi').innerHTML=''; $('ayniCagri').hidden=true;
+    for(const el of f.elements)el.disabled=false;
+    m.textContent='';$('tOku').disabled=false;
+  }
+};
+A.get('/api/durum').then(d => {if(!$('fTelsiz').dataset.ticket)telsizCiz(d.telsiz)}).catch(() => {});
+
+// Nesneler
+let nesneler = [], nIsaret = null;
+const nh = L.map('nHarita').setView([39, 35], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(nh);
+const nKatman = L.layerGroup().addTo(nh);
+nh.on('click', e => {
+  const f = $('fNesne').elements;
+  f.lat.value = e.latlng.lat.toFixed(5); f.lon.value = e.latlng.lng.toFixed(5);
+  nIsaretle(); nOnizle();
+});
+function nIsaretle() {
+  const f = $('fNesne').elements, la = parseFloat(f.lat.value), lo = parseFloat(f.lon.value);
+  if (isNaN(la) || isNaN(lo)) return;
+  if (!nIsaret) nIsaret = L.marker([la, lo], { zIndexOffset: 1000 }).addTo(nh); else nIsaret.setLatLng([la, lo]);
+}
+// cihazdaki aprsLatStr / aprsLonStr ile aynı biçim (önizleme için)
+function dm(v, gen, ad, ek) {
+  const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 6000) / 100;
+  if (m >= 60) { d++; m = 0; }
+  return String(d).padStart(gen, '0') + m.toFixed(2).padStart(5, '0') + (v < 0 ? ek : ad);
+}
+const TRH = { 'ç': 'c', 'Ç': 'C', 'ğ': 'g', 'Ğ': 'G', 'ı': 'i', 'İ': 'I', 'ö': 'o', 'Ö': 'O', 'ş': 's', 'Ş': 'S', 'ü': 'u', 'Ü': 'U' };
+const ascii = s => s.replace(/[çÇğĞıİöÖşŞüÜ]/g, c => TRH[c]).replace(/[^\x20-\x7e]/g, '');
+function nOnizle() {
+  const f = $('fNesne').elements, la = parseFloat(f.lat.value), lo = parseFloat(f.lon.value);
+  $('nSymOn').innerHTML = A.sym(f.symTable.value + f.symCode.value);
+  const v = f.symTable.value + f.symCode.value, opt = Array.from($('nSymHazir').options).find(o => o.value === v);
+  $('nSymHazir').value = opt ? v : '';
+  if (!f.ad.value.trim() || isNaN(la) || isNaN(lo)) { $('nOnizleme').textContent = ''; return; }
+  const p = ';' + f.ad.value.trim().padEnd(9, ' ') + '*DDHHMMz' + dm(la, 2, 'N', 'S') + f.symTable.value + dm(lo, 3, 'E', 'W') + f.symCode.value + ascii(f.yorum.value.trim());
+  $('nOnizleme').textContent = 'Paket: ' + p + '  (' + p.length + ' / 115 karakter)';
+}
+function nForm(o) {
+  const f = $('fNesne').elements;
+  f.i.value = o ? o.i : '';
+  f.ad.value = o ? o.ad : ''; f.lat.value = o ? o.lat : ''; f.lon.value = o ? o.lon : '';
+  f.symTable.value = o ? o.s[0] : '/'; f.symCode.value = o ? o.s[1] : '[';
+  f.yorum.value = o ? o.yorum : ''; f.dk.value = o ? o.dk : 30;
+  f.is.checked = o ? o.is : true; f.rf.checked = o ? o.rf : false; f.acik.checked = o ? o.acik : true;
+  $('nBaslik').textContent = o ? o.ad + ' düzenleniyor' : 'Yeni nesne';
+  if (o) { nIsaretle(); nh.setView([o.lat, o.lon], 13); }
+  else if (nIsaret) { nh.removeLayer(nIsaret); nIsaret = null; }
+  nOnizle();
+}
+async function nYukle() {
+  const r = await A.get('/api/nesneler');
+  nesneler = r.k;
+  $('nZaman').innerHTML = r.zaman ? '' : '<span class="etiket warn">saat henüz alınmadı (NTP): zaman damgası 111111z gider</span>';
+  const yol = o => [o.is ? 'APRS-IS' : '', o.rf ? 'RF' : ''].filter(Boolean).join(' + ') || '—';
+  const son = o => [o.is ? 'IS ' + (o.sonIs >= 0 ? A.yas(o.sonIs) + ' önce' : '—') : '', o.rf ? 'RF ' + (o.sonRf >= 0 ? A.yas(o.sonRf) + ' önce' : '—') : ''].filter(Boolean).join(' · ');
+  $('nListe').innerHTML = nesneler.map(o => '<tr><td>' + A.sym(o.s, 'k') + '</td><td class="mono"><b>' + A.esc(o.ad) + '</b>' +
+    (o.acik ? '' : ' <span class="etiket muted">kapalı</span>') + '</td><td>' + yol(o) + '</td><td>' + (o.dk ? o.dk + ' dk' : 'elle') +
+    '</td><td class="soluk">' + son(o) + '</td><td class="soluk">' + A.esc(o.yorum) + '</td><td style="white-space:nowrap">' +
+    '<button data-d="' + o.i + '">Düzenle</button> <button data-g="' + o.i + '">Gönder</button> <button class="tehlike" data-s="' + o.i + '">Sil</button></td></tr>').join('') ||
+    '<tr><td colspan="7" class="soluk">Henüz nesne yok.</td></tr>';
+  nKatman.clearLayers();
+  for (const o of nesneler) L.marker([o.lat, o.lon], { opacity: o.acik ? 1 : .5 }).bindTooltip(o.ad).addTo(nKatman);
+}
+$('nListe').onclick = async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const m = $('fNesne').querySelector('.mesaj');
+  try {
+    if (b.dataset.d != null) return nForm(nesneler.find(o => o.i == b.dataset.d));
+    if (b.dataset.g != null) mesaj(m, true, (await A.post('/api/nesne/gonder', { i: b.dataset.g })).mesaj);
+    if (b.dataset.s != null) {
+      const o = nesneler.find(x => x.i == b.dataset.s);
+      if (!confirm(o.ad + ' silinsin mi? Haritalardan kalkması için silme paketi gönderilir.')) return;
+      mesaj(m, true, (await A.post('/api/nesne/sil', { i: b.dataset.s })).mesaj);
+      nForm(null);
+    }
+    setTimeout(nYukle, 1500);
+  } catch (e) { mesaj(m, false, e.message); }
+};
+$('fNesne').oninput = () => { nIsaretle(); nOnizle(); };
+$('nSymHazir').onchange = () => {
+  const v = $('nSymHazir').value, f = $('fNesne').elements;
+  if (v.length === 2) { f.symTable.value = v[0]; f.symCode.value = v[1]; }
+  nOnizle();
+};
+$('nYeni').onclick = () => nForm(null);
+$('fNesne').onsubmit = async ev => {
+  ev.preventDefault();
+  const f = $('fNesne'), m = f.querySelector('.mesaj'), btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await A.post('/api/nesne', formVeri(f, ['i', 'ad', 'lat', 'lon', 'symTable', 'symCode', 'yorum', 'dk', 'is', 'rf', 'acik']));
+    mesaj(m, true, r.mesaj);
+    nForm(null);
+    setTimeout(nYukle, 1500);
+  } catch (e) { mesaj(m, false, e.message); }
+  btn.disabled = false;
+};
+nYukle().catch(() => {});
+setInterval(() => nYukle().catch(() => {}), 30000);
+
+// LED'ler
+const LED_ACIKLAMA = [
+  'Yanık: çalışıyor. Hızlı yanıp söner: BOOT basılı, bırakmazsanız ayarlar silinir.',
+  'Wi-Fi bağlıysa sabit, kurulum ağında yanıp söner.',
+  'APRS-IS doğrulandığında yanar.',
+  'RF alımı 0,5 sn · AFSK ile APRS-IS aktarımı 1 sn.',
+  'APRS-IS\'e her gönderimde kısa, telsiz RF\'te gönderince uzun yanar.',
+];
+// kartlara göre güvenli pinler (telsiz, BOOT, USB, flash ve strapping pinleri dışında)
+const LED_ONERI = { esp32: [13, 25, 26, 27, 14], esp32c3: [0, 1, 3, 4, 7], esp32s2: [3, 5, 7, 9, 11], esp32s3: [4, 5, 6, 7, 15] };
+function ledCiz() {
+  $('ledSatir').innerHTML = ayar.ledler.map((l, i) => '<tr><td><b>' + A.esc(l.ad) + '</b></td><td class="soluk">' + LED_ACIKLAMA[i] +
+    '</td><td><input name="led' + i + '" type="number" min="0" max="39" style="width:80px" value="' + (l.pin >= 0 ? l.pin : '') + '" placeholder="yok"></td>' +
+    '<td><input type="checkbox" name="ters' + i + '"' + (l.ters ? ' checked' : '') + '></td></tr>').join('');
+  const o = (LED_ONERI[ayar.kart] || []).filter(p => p !== ayar.radioRx && p !== ayar.radioTx);
+  $('ledKart').textContent = 'Kart: ' + ayar.kart + (ayar.kartLed >= 0 ? ', kart üstü LED GPIO ' + ayar.kartLed : '') + (o.length ? '. Önerilen: ' + o.join(', ') + '.' : '');
+}
+$('ledOneri').onclick = () => {
+  const f = $('fLed').elements;
+  // telsiz pinleriyle çakışan öneriler atlanır
+  const o = (LED_ONERI[ayar.kart] || []).filter(p => p !== ayar.radioRx && p !== ayar.radioTx);
+  if (!o.length) return;
+  o.forEach((p, i) => { f['led' + i].value = p; f['ters' + i].checked = false; });
+  mesaj($('fLed').querySelector('.mesaj'), true, 'Önerilen pinler yazıldı. Kaydet ile onaylayın.');
+};
+$('ledTest').onclick = async () => {
+  const m = $('fLed').querySelector('.mesaj');
+  try { mesaj(m, true, (await A.post('/api/led/test')).mesaj); } catch (e) { mesaj(m, false, e.message); }
+};
+gonderici('fLed', ['led0', 'led1', 'led2', 'led3', 'led4', 'ters0', 'ters1', 'ters2', 'ters3', 'ters4']);
+
+// Sistem
+$('fOta').onsubmit = async ev => {
+  ev.preventDefault();
+  const f = $('fOta'), m = f.querySelector('.mesaj'), fd = new FormData();
+  fd.append('firmware', f.elements.firmware.files[0]);
+  mesaj(m, true, 'Yükleniyor… (sayfayı kapatmayın)');
+  try { const r = await A.post('/api/guncelle', fd); mesaj(m, true, r.mesaj); setTimeout(() => location.href = '/', 12000); }
+  catch (e) { mesaj(m, false, e.message); }
+};
+const configKeys='host call lat lon symTable symCode comment beaconMin isServer isPort isFilter gateOn txOn rfBeaconMin rfFwdCalls rfFwdMin txHeardMin txMaxKm txDirectOnly afskOn afskFix digiOn digiCall autoAck statusText statusMin quakeOn quakeMin radioRx radioTx listIs mapIs ledler'.split(' ');
+$('backup').onclick=async()=>{
+  try{
+    const cfg=await A.get('/api/ayar'),objects=(await A.get('/api/nesneler')).k,settings={};
+    for(const k of configKeys)settings[k]=cfg[k];
+    saveLocal(JSON.stringify({format:'TA1FM-4021-1',settings,objects,networks:[cfg.wifiSsid,cfg.ss2,cfg.ss3]},null,2),'TA1FM_Bridge_'+Date.now()+'.json');
+    $('backupMsg').textContent='Yedek hazır · '+objects.length+' nesne';
+  }catch(e){$('backupMsg').textContent=e.message}
+};
+$('restore').onclick=async()=>{
+ const b=$('restore'),msg=$('backupMsg');
+ b.disabled=true;
+ try{
+  const file=$('restoreFile').files[0];
+  if(!file||file.size>32768)throw Error('Geçerli bir JSON yedeği seçin');
+  const {format,settings:s,objects:o,networks}=JSON.parse(await file.text()),now=await A.get('/api/ayar');
+  if(format!=='TA1FM-4021-1'||!s||!Array.isArray(o)||o.length>5||!Array.isArray(s.ledler)||s.ledler.length!==5)throw Error('Uyumsuz yedek');
+  const data={restoreCount:o.length},scalar=v=>typeof v==='boolean'?(v?'1':'0'):v;
+  for(const k of configKeys){
+    if((k==='quakeOn'||k==='quakeMin')&&s[k]===undefined)continue;
+    if(typeof s[k]!==typeof now[k] || s[k]===null || (typeof s[k]==='string'&&(Array.from(s[k]).some(c=>c.charCodeAt(0)<32)||s[k].length>512)))throw Error('Geçersiz alan · '+k);
+    if(k!=='ledler')data[k]=scalar(s[k]);
+  }
+  if(!s.call)delete data.call;
+  if(!Number.isInteger(s.isPort)||s.isPort<1||s.isPort>65535||!s.isServer||s.symCode.length!==1||s.symTable.length!==1)throw Error('Sunucu veya sembol geçersiz');
+  s.ledler.forEach((v,i)=>{
+    if(!Number.isInteger(v.pin)||typeof v.ters!=='boolean')throw Error('LED ayarı geçersiz');
+    data['led'+i]=v.pin;data['ters'+i]=scalar(v.ters);
+  });
+  o.forEach((v,i)=>{
+    if(!v||typeof v.ad!=='string'||!Number.isFinite(v.lat)||!Number.isFinite(v.lon)||!Number.isInteger(v.dk)||typeof v.s!=='string'||v.s.length!==2||typeof v.yorum!=='string'||!['acik','is','rf'].every(k=>typeof v[k]==='boolean'))throw Error('Nesne geçersiz');
+    for(const k of ['ad','lat','lon','dk','s','yorum','acik','is','rf'])data['o'+i+k]=scalar(v[k]);
+  });
+  if(!confirm('İstasyon '+(s.call||now.call)+' · '+o.length+' nesne. APRS-IS sunucusu '+s.isServer+'. Nesneler ve yayın ayarları değişecek. RF ve internet yayınları başlayabilir. Devam edilsin mi?'))return;
+  if($('restoreWifi').checked){
+    if(!Array.isArray(networks)||networks.length!==3||networks.some(v=>typeof v!=='string'||v.length>32))throw Error('Ağ listesi geçersiz');
+    for(const [i,key] of ['wifiSsid','ss2','ss3'].entries()){
+      const ssid=networks[i];data[key]=ssid;
+      if(ssid&&now[key]!==ssid){
+        const pw=prompt(ssid+' için Wi-Fi şifresi (açık ağsa boş bırakın)');
+        if(pw===null)return;
+        data[['wifiPass','pw2','pw3'][i]]=pw;
+      }
+    }
+  }
+  msg.textContent=(await A.post('/api/ayar',data)).mesaj;
+  setTimeout(()=>location.reload(),6000);
+ }catch(e){msg.textContent=e.message}
+ finally{b.disabled=false}
+};
+function saveLocal(data,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+}
+let eeToken='',original,work,flashCopy,recover=false;
+const wordAt=(b,i)=>256*b[i]+b[i+1],put16=(b,i,v)=>{b[i]=v>>8;b[i+1]=v},
+sumAt=(b,i,j)=>b.subarray(i,j).reduce((s,x)=>s+x,0)&65535,
+hexN=(v,n=2)=>v.toString(16).padStart(n,'0').toUpperCase(),
+encodeHex=b=>Array.from(b,x=>hexN(x)).join(''),
+tones=[0,67,71,74,77,79,82,85,88,91,94,97,100,103,107,110,114,118,123,127,131,136,141,146,151,156,162,167,173,179,186,192,203,210,218,225,233,241,250,69,159,165,171,177,183,189,196,199,206,229,254],
+keys=['Kanal Adi','TxFreq','RxFreq','TxTCS','RxTCS','TotVar','Hprf','ANIVar','Scan'];
+function check33(ok,msg){if(!ok)throw Error(msg)}
+function channel33(b,n){
+ const a=46+13*n,base=wordAt(b,1420)*10,f=i=>{let w=wordAt(b,i)&16383;return w===16383?'':((base+w)/400).toFixed(4)};
+ let t=0;for(let i=6;i<=11;i++)t=t*2+(b[a+i]>>7);
+ return [Array.from(b.slice(a+5,a+13),x=>(x&127)>=32&&(x&127)<127?String.fromCharCode(x&127):' ').join('').trim(),f(a),f(a+2),b[a+5]&128?t:0,b[a+4]&63,b[a]>>6&1,b[a]>>7,b[a+4]>>7,b[1335+(n>>3)]>>(n%8)&1]
+}
+function set33(b,n,v){
+ const a=46+n*13,old=channel33(b,n),name=v[0].trim().toUpperCase();
+ if(v.every((x,i)=>String(x)===String(old[i])))return;
+ check33(/^[A-Z0-9 _/-]{0,8}$/.test(name)&&(!v[1]||v[2]),'Kanal '+(n+1)+' adı veya RX hatalı');
+ for(let k of [1,2]){
+ let w=Number(v[k])*400-wordAt(b,1420)*10;
+ check33(!v[k]||(+v[k]>=144&&+v[k]<=146&&Math.abs(w-Math.round(w))<1e-6&&w>=0&&w<16383),'Kanal '+(n+1)+' · 144–146 MHz, adım 0.0025');
+ put16(b,a+2*k-2,(v[k]?Math.round(w):16383)|(k===1?v[5]*16384+v[6]*32768:b[a+2]<<8&49152))
+ }
+ let shift=b[a+4]&64;
+ if(+old[2]!==+v[2]){shift=0;for(let k=289;k<=346;k++){let d=Math.round(+v[2]*1e6)-504000*k;if(d>=-25000&&d<=20000)shift=64}}
+ check33(tones[v[3]]!==undefined&&tones[v[4]]!==undefined,'Tanımsız ton');
+ b[a+4]=v[7]*128+shift+Number(v[4]);
+ for(let k=0;k<8;k++)b[a+5+k]=name.padEnd(8).charCodeAt(k)|128*(k===0?Number(+v[3]>0):k===7?b[a+12]>>7:v[3]>>(6-k)&1);
+ let i=1335+(n>>3),m=1<<(n%8);b[i]=(b[i]&~m)|(v[8]?m:0);
+ put16(b,1333,sumAt(b,24,1333))
+}
+function draw33(){
+ $('eeForm').hidden=false;
+ $('rows33').innerHTML=Array.from({length:20},(_,n)=>'<tr><td>'+(n+1)+'</td>'+channel33(work,n).map((x,i)=>'<td>'+(i<3?'<input style="width:96px" maxlength="8" value="'+A.esc(String(x))+'">':i<5?'<select style="width:78px">'+Array.from({length:Math.max(tones.length,x+1)},(_,j)=>'<option value="'+j+'" '+(j===x?'selected':'')+'>'+(j?(tones[j]||'?'+j):'—')+'</option>').join('')+'</select>':'<input type="checkbox" '+(x?'checked':'')+'>')+'</td>').join('')+'</tr>').join('');
+ page33(0);
+ const b=work,valid=wordAt(b,1760)===16720&&b[1762]===1&&sumAt(b,1760,1840)===wordAt(b,1840),speed=b[1844]===72&&((90+sumAt(b,1844,1859))&255)===b[1859];
+ const str=(a,n)=>new TextDecoder().decode(b.slice(a,a+n)).split('\0')[0].trim();
+ let values=valid?[str(1764,10),str(1774,2),str(1776,8),str(1784,9),str(1796,43),wordAt(b,1794)]:['','/#','','','',0];
+ values.push(speed?wordAt(b,1845)/10:5);
+ for(let i=1847;i<1859;i+=3)values.push(speed&&b[i]||'',speed&&b[i]&&wordAt(b,i+1)||'');
+ $('apFields').innerHTML=values.map((x,i)=>'<label>'+(['Çağrı ve SSID','Simge (tablo + kod)','Enlem · 4058.61N','Boylam · 02730.52E','Yorum · 43 bayt','Aralık (sn) · 0 kapalı','Mesafe (km)'][i]||('Kademe '+(1+((i-7)>>1))+(i%2?' · km/sa':' · sn')))+'<input value="'+A.esc(String(x))+'"></label>').join('')+['TR · Tracker','DG · Digi','IG · Seri çıkış'].map((x,i)=>'<label class="yan"><input type="checkbox" '+(((b[1843]&248)===160?b[1843]:5)&1<<i?'checked':'')+'>'+x+'</label>').join('');
+ $('apNote').textContent=valid?'APRS sağlama toplamı doğru.':'Geçerli APRS kaydı yok. Alanları kontrol edin.';
+ $('apFields').oninput=()=>{$('apEdit').checked=true};$('apEdit').checked=false;
+}
+function page33(p){Array.from($('rows33').rows).forEach((r,i)=>r.hidden=(i<10)!==!p)}
+function fields33(parent){return Array.from(parent.querySelectorAll('input,select'),x=>x.type==='checkbox'?+x.checked:x.value.trim())}
+function collect33(){
+ let b=work.slice();Array.from($('rows33').rows).forEach((r,i)=>set33(b,i,fields33(r)));
+ if($('apEdit').checked){
+ let v=fields33($('apFields'));v[0]=v[0].toUpperCase();
+ check33(/^[A-Z0-9]{1,6}(-(\d|1[0-5]))?$/.test(v[0])&&/^[!-~]{2}$/.test(v[1]),'Çağrı veya simge hatalı');
+ for(let k of [2,3]){
+ let s=v[k];check33((k===2?/^\d{2}[0-5]\d\.\d\d[NS]$/:/^\d{3}[0-5]\d\.\d\d[EW]$/).test(s)&&parseFloat(s)<=(k===2?9000:18000),'Konumu APRS biçiminde girin')}
+ b.fill(0,1760,1842);b.set([65,80,1],1760);
+ [1764,1774,1776,1784,1796].forEach((a,i)=>{let d=new TextEncoder().encode(v[i]);check33(d.length<=43,'Yorum uzun');b.set(d,a)});
+ const sec=x=>Number.isInteger(+x)&&+x>=10&&+x<=65535;
+ check33(sec(v[5])||v[5]==='0','Aralık 0 veya 10–65535 sn');put16(b,1794,+v[5]);put16(b,1840,sumAt(b,1760,1840));
+ b[1843]=160+v[15]+2*v[16]+4*v[17];b[1844]=72;
+ let m=Number(v[6].replace(',','.'))*10;check33(Number.isInteger(m)&&m>=0&&m<=999,'Mesafe 0–99,9 km');put16(b,1845,m);
+ let prev=0;b.fill(0,1847,1859);let a=1847;
+ for(let k=7;k<15;k+=2){if(!v[k]&&!v[k+1])continue;let h=+v[k];check33(Number.isInteger(h)&&h>prev&&h<=250&&sec(v[k+1]),'Hızlar artan sırada, süre en az 10 sn olmalı');b[a]=prev=h;put16(b,a+1,+v[k+1]);a+=3}
+ b[1859]=90+sumAt(b,1844,1859)
+ }
+ return b
+}
+function action33(id,fn){$(id).onclick=async()=>{
+ const el=$(id);el.disabled=true;
+ try{await fn()}catch(e){alert(e.message);$('eeMsg').textContent=e.message}finally{el.disabled=false}
+}}
+action33('eeRead',async()=>{
+ eeToken='';$('eeForm').hidden=true;$('eeMsg').textContent='EEPROM okunuyor…';
+ const r=await fetch('/api/eeprom',{cache:'no-store'});check33(r.ok,'EEPROM okunamadı');
+ const b=new Uint8Array(await r.arrayBuffer());check33(b.length===2048,'Eksik yedek');
+ saveLocal(b,'4021_EEPROM_'+Date.now()+'.bin');check33(r.headers.get('X-Valid')==='1','EEPROM sağlaması hatalı');
+ original=b;work=b.slice();eeToken=r.headers.get('X-Backup');draw33();$('eeMsg').textContent='2048 bayt okundu. İndirilenler klasörünü kontrol edin.'
+});
+action33('eeWrite',async()=>{
+ const b=collect33(),count=b.filter((x,i)=>x!==original[i]).length;
+ check33(count&&eeToken,'Değişiklik yok veya yeni yedek gerekli');
+ if(prompt(count+' bayt değişecek. EEPROM yedeğini kaydettiyseniz KANAL YAZ girin. Gücü kesmeyin.')!=='KANAL YAZ')return;
+ const ticket=eeToken;eeToken='';$('eeForm').hidden=true;$('eeMsg').textContent='Yazılıyor ve doğrulanıyor…';
+ $('eeMsg').textContent=(await A.post('/api/kanal',{ticket,onay:'KANAL YAZ',data:encodeHex(b)})).mesaj
+});
+action33('pSave',()=>{
+ let b=collect33(),lines=['[TestAyar]','HalfBaseChan[0]='+b[1420],'HalfBaseChan[1]='+b[1421],'','[Kanal]'];
+ for(let i=0;i<20;i++)channel33(b,i).forEach((x,k)=>lines.push(keys[k]+'['+(i+1)+']='+(k===0?'<'+x.padEnd(8)+'>':k===3||k===4?tones[x]||'':x)));
+ saveLocal(lines.join('\r\n')+'\r\n','4021_20.p40')
+});
+action33('load33',async()=>{
+ let f=$('file33').files[0];check33(f&&f.size<=200000,'Dosya seçin');
+ let b=original.slice();
+ if(/\.p40$/i.test(f.name)){
+ const d=Object.fromEntries((await f.text()).split(/\r?\n/).filter(x=>x.includes('=')).map(x=>x.split('=').map(t=>t.trim())));
+ check33(+d['HalfBaseChan[0]']===b[1420]&&+d['HalfBaseChan[1]']===b[1421],'Bant uyuşmuyor');
+ let found=0;for(let i=0;i<20;i++){
+ let v=keys.map(k=>d[k+'['+(i+1)+']']);if(v[0]===undefined)continue;
+ check33(v.every(x=>x!==undefined)&&v.slice(5).every(x=>/^[01]$/.test(x)),'Eksik P40 kaydı');
+ v[0]=v[0].replace(/^<|>$/g,'').trim();for(let k of [1,2])v[k]=+v[k]?Number(v[k]).toFixed(4):'';
+ for(let k of [3,4])v[k]=tones.indexOf(+v[k]);for(let k=5;k<9;k++)v[k]=+v[k];set33(b,i,v);found++}
+ check33(found,'Kanal kaydı yok')
+ }else{
+ let d=new Uint8Array(await f.arrayBuffer());check33(d.length===2048&&sumAt(d,24,1333)===wordAt(d,1333)&&d.slice(1400,1471).every((x,i)=>x===original[1400+i]),'EEPROM veya kalibrasyon uyuşmuyor');
+ b.set(d.slice(46,306),46);b.set(d.slice(1335,1337),1335);b[1337]=(b[1337]&240)|(d[1337]&15);put16(b,1333,sumAt(b,24,1333));
+ b.set(d.slice(1760,1842),1760);b.set(d.slice(1843,1860),1843)
+ }
+ if(confirm('Taslak yerine dosyadaki ayarlar açılsın mı? Henüz yazılmaz.')){work=b;draw33();$('eeMsg').textContent='Dosya taslakta. İki kanal sayfasını ve APRS ayarlarını kontrol edin.'}
+});
+function srec33(b){
+ let lines=[];for(let i=8192;i<b.length;i+=32){let d=[36,i>>16,i>>8&255,i&255,...b.slice(i,i+32)];lines.push('S2'+encodeHex(d)+hexN(255-(d.reduce((a,x)=>a+x,0)&255)))}
+ return lines.join('\r\n')+'\r\nS804000000FB\r\n'
+}
+function bin33(s){
+ let b=new Uint8Array(131072).fill(255),seen=new Uint8Array(b.length);
+ for(let l of s.trim().split(/\r?\n/)){
+ l=l.trim();if(!l)continue;check33(/^S[012356789]([0-9a-f]{2})+$/i.test(l),'Motorola S-record bekleniyor');
+ let d=l.slice(2).match(/../g).map(x=>parseInt(x,16)),n=+l[1]+1;
+ check33(d[0]===d.length-1&&(d.reduce((a,x)=>a+x,0)&255)===255,'HEX sağlaması hatalı');
+ if(n<2||n>4)continue;check33(d.length>=n+2,'Kısa HEX kaydı');
+ let a=d.slice(1,n+1).reduce((a,x)=>a*256+x,0);
+ for(let x of d.slice(n+1,-1)){check33(a<b.length&&!seen[a]&&(a>=8192||x===255),'HEX adres çakışması');seen[a]=1;b[a++]=x}
+ }
+ return b
+}
+action33('readFlash33',async()=>{
+ flashCopy=null;$('dl33').hidden=true;
+ let b=new Uint8Array(131072).fill(255);
+ for(let a=8192;a<b.length;a+=2048){
+ $('progress33').textContent='Okunuyor · '+((a-8192)/2048+1)+'/60';
+ let r=await fetch('/api/flashoku?a='+a,{cache:'no-store'});check33(r.ok,'Okuma kesildi. Yeniden deneyin');
+ let part=new Uint8Array(await r.arrayBuffer());check33(part.length===2048,'Eksik blok');b.set(part,a)
+ }
+ check33(sumAt(b,8192,65536)===wordAt(b,65539),'ROM sağlaması hatalı. Tekrar okuyun.');
+ flashCopy=b;$('progress33').textContent='ROM toplamı doğru · 120 KiB okundu';$('dl33').hidden=false
+});
+$('bin33').onclick=()=>saveLocal(flashCopy,'4021_flash_'+Date.now()+'.bin');
+$('hex33').onclick=()=>saveLocal(srec33(flashCopy),'4021_flash_'+Date.now()+'.HEX');
+// Telsiz yazılımı
+let tyZaman = null, fwTicket='';
+function tyGoster(d) {
+  const f = d.dosya, y = d.yukleme;
+  const el = $('tyDosya');
+  if (!f.var) el.innerHTML = 'ESP\'de telsiz yazılım dosyası yok.';
+  else if (!f.ok) el.innerHTML = '<span class="etiket bad">Dosya kullanılamaz: ' + A.esc(f.hata) + '</span>';
+  else el.innerHTML = '<b>' + A.esc(f.surum) + '</b> · ' + A.esc(f.tarih) + ' · ' + f.blok + ' blok' + (f.ad ? ' · ' + A.esc(f.ad) : '') +
+    (f.metin ? '<br>' + A.esc(f.metin.replace(/\s*\/\s*yATOLYE.*$/i,'').replace(/^yATOLYE.*$/i,'ASELSAN 4000')) : '') + (f.toplamDuzelt ? '<br>ROM sağlama toplamı tutmuyor: yazma kapalı (yoksa telsiz "ERR FLSH" verirdi).' : '');
+  fwTicket=f.ticket;recover=y.silindi&&!y.etkin;
+  $('tyYaz').textContent=recover?'Kurtarma · yeniden yaz':'Telsize yaz';
+  $('tyYaz').disabled = !f.yaz || !fwTicket || y.etkin;
+  if(f.ok&&!f.yaz)el.innerHTML+=' · Yalnız denetim';
+  const pr = $('tyIlerleme'), du = $('tyDurum');
+  if (y.asama === 0) { pr.style.display = 'none'; du.innerHTML = ''; }
+  else {
+    pr.style.display = '';
+    pr.value = y.toplam ? y.tamam / y.toplam : 0;
+    const yuzde = y.toplam ? Math.floor(100 * y.tamam / y.toplam) + '%' : '';
+    let t = '<b>' + A.esc(y.asamaAd) + '</b>' + (y.etkin && yuzde ? ' · ' + yuzde : '') + (y.deneme > 1 ? ' · deneme ' + y.deneme + '/3' : '') +
+      (y.sure >= 0 ? ' · ' + A.yas(y.sure) : '') + '<br>' + A.esc(y.mesaj);
+    if (y.asama === 8 && y.silindi) t += '<br><span class="etiket bad"><b>Telsizi KAPATMAYIN.</b> Telsiz yükleyicide bekliyor: kabloyu kontrol edip <b>Telsize yaz</b> ile yeniden başlatın.</span>';
+    if (y.etkin) t += '<br><span class="etiket warn">Yükleme sürüyor: telsizin ve ESP\'nin gücünü kesmeyin.</span>';
+    du.innerHTML = t;
+  }
+  clearTimeout(tyZaman);
+  if (y.etkin) tyZaman = setTimeout(tyYenile, 2000);
+}
+async function tyYenile() { try { tyGoster(await A.get('/api/telsiz/yazilim')); } catch (e) { clearTimeout(tyZaman); tyZaman = setTimeout(tyYenile, 4000); } }
+$('fTy').onsubmit = async ev => {
+  ev.preventDefault();
+  const f = $('fTy'), m = f.querySelector('.mesaj'), fd = new FormData();
+  const file=f.elements.dosya.files[0];
+  try{if(/\.bin$/i.test(file.name))fd.append('dosya',file);
+  else fd.append('dosya',new Blob([bin33(await file.text())]),'4021.bin')}
+  catch(e){mesaj(m,false,e.message);return}
+  mesaj(m, true, 'ESP\'ye yükleniyor…');
+  try { const r = await A.post('/api/telsiz/yazilim', fd); mesaj(m, true, 'Dosya alındı ve denetlendi.'); tyGoster(r); }
+  catch (e) { mesaj(m, false, e.message); tyYenile(); }
+};
+$('tyYaz').onclick = async () => {
+  try{if(!recover&&(!eeToken||collect33().some((x,i)=>x!==original[i])))return alert('Taslağı yazın veya yeniden EEPROM okuyup yedek alın.')}catch(e){return alert(e.message)}
+  if(!recover&&!confirm('EEPROM dosyasını bilgisayarda kontrol ettiniz mi? Flash yedeğiniz yoksa eski sürüme dönemeyebilirsiniz. Kaydedilmemiş taslaklar kaybolur.'))return;
+  if (!confirm('Telsizin yazılımı değiştirilecek. Telsiz flash\'ı silip yeniden yazacak (~6 dk).\n\nYükleme bitene kadar telsizin gücünü KESMEYİN.\n\nTelsiz açık ve ESP\'ye bağlı mı? Devam edilsin mi?')) return;
+  if(prompt('4021 modelini, yedeği ve güç kaynağını kontrol ettikten sonra 4021 YAZ girin')!=='4021 YAZ')return;
+  try { mesaj($('tyMesaj'), true, (await A.post('/api/telsiz/yazilim/yaz', { onay:'4021 YAZ',ticket:fwTicket,yedek:eeToken })).mesaj); tyYenile(); }
+  catch (e) { mesaj($('tyMesaj'), false, e.message); }
+};
+tyYenile();
+
+// Yazılım çözücü durumu
+async function afskYenile() {
+  try {
+    const status=await A.get('/api/durum'),d=status.cozucu,r=status.telsiz.bilgi;
+    $('sqlLive').textContent='Susturma · GPIO35 · '+(status.telsiz.sqlRaw===0?'açık':status.telsiz.sqlRecent?'açık · son 3 sn':status.telsiz.sqlRaw===1?'kapalı':'devre dışı');
+    if (!d) return;
+    if (d.hata) { $('afskDurum').textContent='ADC başlatılamadı · '+d.hata;return; }
+    const tz = d.telsiz - d.ikisi, ez = d.esp - d.ikisi;
+    $('afskDurum').innerHTML = (d.acik ? (d.dcd ? '<span class="etiket ok">paket alınıyor</span>' : '<span class="etiket ok">dinliyor</span>') : '<span class="etiket muted">kapalı</span>') +
+      ' · ses ' + d.seviyeMv + ' mV · çözülen ' + d.cerceve + (d.son >= 0 ? ' (son ' + A.yas(d.son) + ' önce)' : '') +
+      '<br>Bu açılıştan beri: telsiz ' + d.telsiz + ', ESP ' + d.esp + ', ikisi de ' + d.ikisi +
+      ' · <b>yalnız telsiz ' + tz + ', yalnız ESP ' + ez + '</b>' +
+      (d.digiAcik ? (r&&r.gecerli&&r.bayrakGecerli&&r.aprsEkrani&&r.dg&&r.ig&&d.acik?' · ESP digi kuyruğuna alınan '+d.digi:' · <b>ESP digi bekliyor. Telsizden oku ile APRS, DG ve IG durumunu kontrol edin.</b>') : '') +
+      (d.kayip ? ' · <span class="etiket warn">' + d.kayip + ' paket kuyrukta kayboldu</span>' : '') +
+      (d.acik && Math.abs(d.hiz - 19200) > 400 ? ' · <span class="etiket warn">örnekleme ' + d.hiz + '/s (19200 olmalı)</span>' : '') +
+      '<br><span class="soluk">' + d.hiz + ' örnek/s · bayrak ' + d.bayrak + ' · FCS hatalı ' + d.fcsHata + ' · bit düzeltilen ' + d.duzeltilen + ' · APRS olmayan ' + d.aprsDegil + '</span>';
+  } catch (e) { }
+}
+afskYenile();
+setInterval(()=>{if(!document.hidden&&(!$("sqlLive").closest("section").hidden||!$("afskDurum").closest("section").hidden))afskYenile()},2000);
+
+// Telsiz ses girişi
+$('sesOlc').onclick = async () => {
+  mesaj($('sesMesaj'), true, 'Ölçülüyor…');
+  try {
+    const d = await A.get('/api/ses');
+    const ses = d.rmsMv < 3 ? '<span class="etiket warn">ses yok gibi (bağlantı / APRS ekranında susuyor olabilir)</span>' : d.kirpma ? '<span class="etiket bad">kırpılıyor: seri direnci büyütün</span>' : '<span class="etiket ok">ses var</span>';
+    $('sesSonuc').innerHTML = 'GPIO ' + d.pin + ' · ortalama ' + d.ortalamaMv + ' mV (yaklaşık 1650 beklenir) · ' + d.minMv + '…' + d.maxMv + ' mV · ses ' + d.rmsMv + ' mV rms · ' + ses +
+      (d.sqlPin<0?'<br>Susturma · ':'<br>Susturma (GPIO ' + d.sqlPin + '): ') + (d.susturmaPin < 0 ? 'bağlı değil' : (d.susturmaAcik ? 'açık (%' + d.susturmaAcik + ')' : 'kapalı')) + ' · ' + d.hiz + ' örnek/s';
+    mesaj($('sesMesaj'), true, '');
+  } catch (e) { mesaj($('sesMesaj'), false, e.message); }
+};
+$('sesKayit').onclick = async () => {
+  const sn=$('sesSure').valueAsNumber, m=$('sesMesaj');
+  if(!Number.isInteger(sn)||sn<1||sn>60)return mesaj(m,false,'1–60 arasında tam saniye girin.');
+  $('sesOlc').disabled=$('sesKayit').disabled=true;
+  mesaj(m,true,sn+' saniyelik kayıt alınıyor…');
+  try {
+    const r=await fetch('/api/ses/kayit',{method:'POST',body:new URLSearchParams({sn}),credentials:'same-origin',cache:'no-store'});
+    if(r.status===401)throw Error('Yönetici oturumu gerekli. Sayfayı yenileyip giriş yapın.');
+    if(!r.ok)throw Error((await r.json().catch(()=>({}))).hata||'HTTP '+r.status);
+    const wav=await r.arrayBuffer(), v=new DataView(wav);
+    if(wav.byteLength<44||v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57415645||
+       v.getUint32(40,true)!==sn*v.getUint32(28,true)||wav.byteLength!==44+v.getUint32(40,true))
+      throw Error('Kayıt eksik veya geçersiz. Tekrar deneyin.');
+    saveLocal(new Blob([wav],{type:'audio/wav'}),'telsiz_ses_'+Date.now()+'.wav');
+    mesaj(m,true,'Kayıt tamamlandı. İndirilenler klasörünü kontrol edin.');
+  }catch(e){mesaj(m,false,e.message)}
+  finally{$('sesOlc').disabled=$('sesKayit').disabled=false}
+};
+
+$('yeniden').onclick = async () => { try { mesaj($('sMesaj'), true, (await A.post('/api/yeniden')).mesaj); } catch (e) { mesaj($('sMesaj'), false, e.message); } };
+$('fabrika').onclick = async () => {
+  if (!confirm('Tüm ayarlar (WiFi dahil) silinecek. Emin misiniz?')) return;
+  try { mesaj($('sMesaj'), true, (await A.post('/api/fabrika')).mesaj); } catch (e) { mesaj($('sMesaj'), false, e.message); }
+};
+
+yukle().then(() => wifiTara(false)).catch(e => { $('uyarilar').innerHTML = '<div class="uyari bad">Ayarlar okunamadı: ' + A.esc(e.message) + '</div>'; });
+const settingsGroups=[
+ ['genel','Genel','fKimlik fIs fStatus parser','beacon konum çağrı aprs-is status tnc2 sunucu filtre'],
+ ['rf','RF ve Digi','fTx','köprü mesaj beacon'],
+ ['afsk','AFSK ve Ses','fAfsk sesOlc','esp digi çözücü ses waw wav susturma sql'],
+ ['nesne','Nesneler','fNesne','aprs nesne'],
+ ['deprem','Deprem','fQuake','uyarı deprem'],
+ ['wifi','Wi-Fi','fWifi','wifi ağ ssid'],
+ ['sistem','Sistem','fLed fSifre backup fOta','led gpio pin şifre parola json geri yükle esp32 ota güncelleme']
+];
+const settingsPages=new Map(),findSetting=$('findSetting');
+const settingsKey='bridge.panel';
+let lastSettings='genel';
+const radioCards=['fPin','eeRead','readFlash33','fTy'].map(id=>$(id).closest('section'));
+const legacyPages={
+ is:['genel','fIs'],status:['genel','fStatus'],test:['genel','parser'],
+ ses:['afsk','sesOlc'],led:['sistem','fLed'],yedek:['sistem','backup'],ota:['sistem','fOta'],
+ kanallar:['telsiz','channelPane'],aprs:['telsiz','apPane'],
+ eeprom:['telsiz','eeRead'],firmware:['telsiz','readFlash33']
+};
+function normSetting(t){return t.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+for(const [key,title,ids,extra] of settingsGroups){
+ const cards=ids.split(' ').map(id=>$(id).closest('section'));
+ const a=document.createElement('a');
+ a.href='#'+key;a.textContent=title;$('categories').append(a);
+ const words=cards.map(c=>c.textContent+' '+Array.from(c.querySelectorAll('[name],[placeholder],[title]'),el=>[el.getAttribute('name'),el.getAttribute('placeholder'),el.getAttribute('title')].join(' ')).join(' ')).join(' ');
+ settingsPages.set(key,{title,cards,a,terms:normSetting(title+' '+extra+' '+words)});
+ a.onclick=e=>{e.preventDefault();if(location.hash!=='#'+key)history.pushState(null,'','#'+key);switchPanel(key)};
+}
+function searchSettings(){
+ const q=normSetting(findSetting.value);
+ settingsPages.forEach(p=>p.a.hidden=!p.terms.includes(q));
+ $('noMatch').hidden=!!$('categories').querySelector('a:not([hidden])');
+}
+findSetting.oninput=searchSettings;
+findSetting.onkeydown=e=>{if(e.key==='Enter'){const a=$('categories').querySelector('a:not([hidden])');if(a){e.preventDefault();a.click()}}};
+function menuOpen(open){$('settingsMenu').classList.toggle('expanded',open);$('toggleMenu').setAttribute('aria-expanded',String(open))}
+$('toggleMenu').onclick=()=>menuOpen(!$('settingsMenu').classList.contains('expanded'));
+for(const p of document.querySelectorAll('#settingsPages p.not:not([id])')){
+ if(p.textContent.length<165||p.querySelector('input,button,a,[id]')||/uyarı|silinir|risk|sorumluluk|kesmeyin/i.test(p.textContent))continue;
+ const d=document.createElement('details');d.className='more';d.innerHTML='<summary>ⓘ Ayrıntılı bilgi</summary>';p.before(d);d.append(p);
+}
+function savedPanel(){
+ let key;
+ try{key=localStorage.getItem(settingsKey)}catch(e){}
+ if(Object.prototype.hasOwnProperty.call(legacyPages,key))key=legacyPages[key][0];
+ return settingsPages.has(key)?key:lastSettings;
+}
+function jumpSetting(id){
+ const target=$(id);
+ if(!target)return;
+ const el=target.getClientRects().length?target:target.closest('section');
+ if(!el)return;
+ el.style.scrollMarginTop=(document.querySelector('header.ust').offsetHeight+12)+'px';
+ el.scrollIntoView({block:'start'});
+}
+$('jumpRadioAprs').onclick=()=>jumpSetting('apPane');
+function switchPanel(requested){
+ let key=requested||savedPanel(),jump=null;
+ if(key==='ayarlar')key=savedPanel();
+ if(Object.prototype.hasOwnProperty.call(legacyPages,key))[key,jump]=legacyPages[key];
+ const radio=key==='telsiz';
+ if(!radio&&!settingsPages.has(key))key='genel';
+ const page=settingsPages.get(key);
+ if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);
+ if(!radio){lastSettings=key;try{localStorage.setItem(settingsKey,key)}catch(e){}}
+ const cards=radio?radioCards:page.cards;
+ $('settingsHub').classList.toggle('radioView',radio);
+ $('settingsMenu').hidden=radio;
+ document.querySelectorAll('#settingsPages>section').forEach(c=>c.hidden=!cards.includes(c));
+ $('topRadio').setAttribute('aria-current',radio?'page':'false');
+ $('topSettings').setAttribute('aria-current',radio?'false':'page');
+ $('currentMenu').textContent=radio?'Telsiz':page.title;
+ document.querySelector('h1').innerHTML='<b>TA1FM</b> Aselsan Bridge · '+(radio?'Telsiz':'Ayarlar');
+ settingsPages.forEach(p=>p.a.setAttribute('aria-current',p===page?'page':'false'));
+ findSetting.value='';searchSettings();menuOpen(false);window.scrollTo(0,0);
+ requestAnimationFrame(()=>{
+  if(key==='genel')kh.invalidateSize();
+  if(key==='nesne')nh.invalidateSize();
+  if(jump&&location.hash==='#'+key)jumpSetting(jump);
+ });
+}
+window.addEventListener('hashchange',()=>switchPanel(location.hash.slice(1)));
+document.addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
+switchPanel(location.hash.slice(1));
+</script>
+</body></html>

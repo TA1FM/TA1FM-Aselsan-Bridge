@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASELSAN 4000 Simülatörü</title>
+<style>
+:root {
+  --bg: #f3f2ee; --panel: #ffffff; --ink: #1d1f22; --muted: #6b6f76; --line: #dcdad3;
+  --accent: #2f6fdb; --accent-ink: #ffffff; --bad: #c8372d; --good: #23843b; --warn: #b7791f;
+  --radio: #2b2d31; --radio-2: #3a3d43; --radio-ink: #e9e9e6; --key: #4a4e55; --key-hi: #5b6068;
+  --lcd: #b9c7a3; --lcd-on: #1e2a17; --lcd-off: rgba(30, 42, 23, .07); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #17181b; --panel: #202227; --ink: #e6e6e3; --muted: #9a9ea6; --line: #33363d;
+  --accent: #5b8ef0; --radio: #0f1012; --radio-2: #1c1e22; --key: #33363d; --key-hi: #41454d;
+} }
+:root[data-theme="dark"] {
+  --bg: #17181b; --panel: #202227; --ink: #e6e6e3; --muted: #9a9ea6; --line: #33363d;
+  --accent: #5b8ef0; --radio: #0f1012; --radio-2: #1c1e22; --key: #33363d; --key-hi: #41454d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 16px; margin: 0 12px 0 0; font-weight: 650; }
+header .stat { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: auto; }
+button, select, input[type=text], input[type=number] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+main { display: grid; grid-template-columns: minmax(330px, 410px) 1fr; gap: 16px; padding: 16px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.card h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 650; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 1250px) { .grid2 { grid-template-columns: 1fr; } }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; }
+.kv div:nth-child(odd) { color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 12px; }
+.note { color: var(--muted); font-size: 12px; }
+
+/* radio: kabartmalı plastik gövde, çukurdaki LCD, kauçuk tuşlar (basınca içeri gömülür) */
+@property --rot { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.radio { position: relative; color: var(--radio-ink); border-radius: 20px; padding: 18px 18px 20px; user-select: none;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255,255,255,.10), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 2px, rgba(0,0,0,.02) 2px 4px),
+    linear-gradient(180deg, #44474e, #2a2c31 45%, #1e1f23);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.55), inset 2px 0 0 rgba(255,255,255,.05), inset -2px 0 0 rgba(0,0,0,.3),
+    0 1px 0 #111, 0 14px 30px rgba(0,0,0,.35), 0 3px 6px rgba(0,0,0,.25); }
+.radio::before, .radio::after { content: ""; position: absolute; top: 9px; width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8a8e96, #2b2d31 70%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.08); }
+.radio::before { left: 9px; } .radio::after { right: 9px; }
+.radio .brand { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; letter-spacing: .14em; margin: 0 10px 10px; color: #c9ccd2;
+  text-shadow: 0 -1px 0 rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.08); }
+.radio .brand span:first-child { font-weight: 800; font-size: 14px; letter-spacing: .2em; color: #d8dadf; }
+.lcd { position: relative; background: linear-gradient(180deg, #c7d4ae, var(--lcd) 55%, #a9b892); border-radius: 6px; padding: 10px 10px 8px;
+  border: 6px solid #121315; box-shadow: 0 0 0 1px rgba(255,255,255,.08), inset 0 3px 8px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.25); }
+.lcd::after { content: ""; position: absolute; inset: 0; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.06)); }
+.lcd.off { filter: brightness(.55) saturate(.7); }
+.lcd-row { display: flex; align-items: flex-end; gap: 6px; }
+.lcd svg { display: block; }
+.lcd .seg { stroke: var(--lcd-off); stroke-width: 4.2; stroke-linecap: round; }
+.lcd .seg.on { stroke: var(--lcd-on); filter: drop-shadow(1px 1px 0 rgba(30,42,23,.18)); }
+.symbols { display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap; }
+.symbols span { font: 8px var(--mono); color: var(--lcd-off); border: 1px solid var(--lcd-off); border-radius: 3px; padding: 0 3px; }
+.symbols span.on { color: var(--lcd-on); border-color: var(--lcd-on); }
+.leds { display: flex; gap: 14px; margin: 12px 4px 4px; font-size: 11px; color: #b9bcc3; }
+.led { display: flex; align-items: center; gap: 6px; }
+.led i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; transition: background .08s, box-shadow .08s;
+  background: radial-gradient(circle at 35% 30%, #77797e, #303236 70%); box-shadow: 0 0 0 2px #17181b, 0 1px 0 2px rgba(255,255,255,.07), inset 0 -1px 2px rgba(0,0,0,.6); }
+.led.tx.on i { background: radial-gradient(circle at 35% 30%, #ffd0c8, #ff4b3a 45%, #a3180e); box-shadow: 0 0 0 2px #17181b, 0 0 10px 2px rgba(255,75,58,.75); }
+.led.rx.on i { background: radial-gradient(circle at 35% 30%, #d6ffdf, #3ee06a 45%, #138a35); box-shadow: 0 0 0 2px #17181b, 0 0 10px 2px rgba(62,224,106,.7); }
+.led.lock.on i { background: radial-gradient(circle at 35% 30%, #fff3cc, #ffc93a 45%, #a87a08); box-shadow: 0 0 0 2px #17181b, 0 0 8px 2px rgba(255,201,58,.6); }
+.led.pwr.on i { background: radial-gradient(circle at 35% 30%, #d9ecff, #4aa3ff 45%, #145fae); box-shadow: 0 0 0 2px #17181b, 0 0 8px 2px rgba(74,163,255,.6); }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.knob { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 9px;
+  background: linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.1)); box-shadow: inset 0 2px 4px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.07); }
+.knob .dial { width: 60px; height: 60px; border-radius: 50%; position: relative; cursor: grab; flex: none; touch-action: none;
+  transform: rotate(var(--rot, 0deg)); transition: --rot .18s cubic-bezier(.3,1.4,.6,1);
+  background:
+    radial-gradient(circle at 50% 50%, #3b3e44 0 52%, transparent 53%),
+    repeating-conic-gradient(#55585f 0 6deg, #1f2024 6deg 12deg);
+  box-shadow: 0 0 0 3px #141518, 0 0 0 4px rgba(255,255,255,.06), 0 5px 9px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,255,.25); }
+.knob .dial::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; transform: rotate(calc(-1 * var(--rot, 0deg)));
+  background: radial-gradient(circle at 38% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%), linear-gradient(180deg, #4b4e55, #26282c);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.2), inset 0 -2px 3px rgba(0,0,0,.5); }
+.knob .dial::after { content: ""; position: absolute; width: 4px; height: 15px; background: #f2f2ee; left: 28px; top: 11px; border-radius: 2px; box-shadow: 0 0 3px rgba(255,255,255,.35); }
+.knob .dial:active { cursor: grabbing; }
+.knob .lbl { font-size: 11px; opacity: .75; }
+.knob .val { font: 20px var(--mono); text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+.rbtn { position: relative; color: #eceded; border: 1px solid #16171a; border-radius: 9px; padding: 8px 6px; font-size: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #62666e, var(--key) 55%, #3a3d43);
+  text-shadow: 0 -1px 0 rgba(0,0,0,.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 2px rgba(0,0,0,.25), 0 3px 0 #17181b, 0 4px 6px rgba(0,0,0,.4);
+  transform: translateY(0); transition: transform .05s, box-shadow .05s, background .05s; }
+.rbtn:hover { filter: brightness(1.06); }
+.rbtn:active, .rbtn.down { transform: translateY(3px); background: linear-gradient(180deg, #4a4e55, #42454b);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.5), 0 0 0 #17181b, 0 1px 2px rgba(0,0,0,.4); }
+.rbtn.latched { transform: translateY(2px); background: linear-gradient(180deg, #4a4e55, #42454b);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.45), 0 1px 0 #17181b, 0 2px 3px rgba(0,0,0,.35); }
+.rbtn.latched::after { content: ""; position: absolute; right: 7px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3cc, #ffc93a 50%, #a87a08); box-shadow: 0 0 7px 1px rgba(255,201,58,.7); }
+.rbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ptt { grid-column: 1 / -1; padding: 15px; font-size: 15px; font-weight: 700; letter-spacing: .08em; border-radius: 12px; color: #fff2ef;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 7px, rgba(0,0,0,.12) 7px 9px), linear-gradient(180deg, #8e3a33, #6a2722 55%, #4d1a17);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 -2px 3px rgba(0,0,0,.35), 0 4px 0 #2a0e0c, 0 6px 10px rgba(0,0,0,.45); }
+.ptt:active, .ptt.down { transform: translateY(4px); color: #fff;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 7px, rgba(0,0,0,.12) 7px 9px), linear-gradient(180deg, #c2473b, #a8372d 60%, #84271f);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,.45), 0 0 0 #2a0e0c, 0 0 18px rgba(255,75,58,.45); }
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; padding: 10px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.12)); box-shadow: inset 0 2px 5px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.06); }
+.keypad .rbtn { font: 600 16px var(--mono); padding: 9px 0 10px; border-radius: 12px 12px 14px 14px;
+  background: radial-gradient(120% 90% at 50% 15%, #74787f, #4c5057 60%, #3b3e44); }
+.keypad .rbtn.fn { color: #ffd98a; background: radial-gradient(120% 90% at 50% 15%, #6f6658, #4d463c 60%, #3b352c); }
+.keypad .rbtn:active, .keypad .rbtn.down { background: radial-gradient(120% 90% at 50% 25%, #555960, #44474d 70%); }
+.small-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 12px; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 12px; color: var(--muted); }
+.tabs button.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tab { display: none; }
+.tab.active { display: grid; gap: 12px; }
+.term { background: #0e1013; color: #c9f5c0; font: 12px/1.35 var(--mono); padding: 8px; border-radius: 6px; height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+.log { font: 12px/1.35 var(--mono); max-height: 240px; overflow: auto; white-space: pre; background: var(--bg); border-radius: 6px; padding: 6px 8px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row label { display: flex; gap: 6px; align-items: center; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; }
+td input { width: 100%; font: 12px var(--mono); padding: 2px 4px; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); }
+.pill.ok { color: var(--good); border-color: var(--good); }
+.pill.bad { color: var(--bad); border-color: var(--bad); }
+.dis { font: 12px/1.45 var(--mono); white-space: pre; background: var(--bg); padding: 6px 8px; border-radius: 6px; overflow: auto; max-height: 340px; }
+.dis .cur { background: var(--accent); color: var(--accent-ink); }
+.dis .bp { color: var(--bad); }
+.bits { display: inline-flex; gap: 2px; }
+.bits button { width: 22px; padding: 2px 0; font: 11px var(--mono); }
+.bits button.lo { background: var(--bad); color: #fff; border-color: var(--bad); }
+.bits button.out { opacity: .45; cursor: default; }
+input[type=range] { width: 160px; }
+.toneout { font: 18px var(--mono); }
+#aracHarita { height: 380px; border: 1px solid var(--line); border-radius: 6px; z-index: 0; background: var(--bg); }
+#aracOk { width: 24px; height: 24px; line-height: 24px; text-align: center; font-size: 22px; color: #23843b; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TA1FM-DERMAN · 4021 Simülatörü</h1>
+  <select id="fwSel" title="Firmware"></select>
+  <label class="row"><input type="file" id="fwFile" accept=".hex,.HEX,.s19,.s28,.srec,.mot,.ihx" hidden><button id="fwBtn">HEX yükle…</button></label>
+  <button id="runBtn" class="primary">Duraklat</button>
+  <button id="resetBtn">Reset</button>
+  <select id="speed" title="Hız">
+    <option value="0.1">0,1×</option><option value="0.25">0,25×</option><option value="1" selected>1× gerçek zaman</option><option value="4">4×</option><option value="100">en hızlı</option>
+  </select>
+  <button id="themeBtn" title="Tema">◐</button>
+  <span class="stat" id="stat"></span>
+</header>
+<main>
+  <section>
+    <div class="radio">
+      <div class="brand"><span>ASELSAN</span><span id="fwName">4000</span><span id="hwType" title="Kart tipi, EEPROM 0x58B bit 1'den">EL</span></div>
+      <div class="lcd" id="lcd">
+        <div class="lcd-row"><div id="lcdChan"></div><div id="lcdText"></div></div>
+        <div class="symbols" id="lcdSym"></div>
+      </div>
+      <div class="leds">
+        <span class="led tx" id="ledTx"><i></i>TX</span>
+        <span class="led rx" id="ledRx"><i></i>Taşıyıcı</span>
+        <span class="led lock" id="ledLock"><i></i>Kilit</span>
+        <span class="led pwr" id="ledPwr"><i></i>Güç (P71)</span>
+      </div>
+      <div class="controls">
+        <div class="knob">
+          <div class="dial" id="dial" title="Sürükle, tekerlek ya da ok tuşları"></div>
+          <div><div class="lbl">Kanal anahtarı (0x46 b7..4)</div><div class="val" id="chanVal">1</div>
+          <div class="row"><button class="rbtn" id="chDn">−</button><button class="rbtn" id="chUp">+</button></div></div>
+        </div>
+        <div style="display:grid;gap:6px">
+          <button class="rbtn" id="btnExt" title="P47 DIS_BAS_KONUS (kalıcı)">Harici PTT (P47)</button>
+          <button class="rbtn" id="btnEmg" title="P45 ACIL_CAGRI">Acil (P45)</button>
+          <button class="rbtn" id="btnIgn" title="P44 (kılavuzda KONTAK_ANAHTARI)">P44 (kontak)</button>
+        </div>
+        <button class="rbtn ptt" id="btnPtt" title="Basılı tut ya da boşluk tuşu">PTT · bas-konuş (P47)</button>
+      </div>
+      <div class="small-btns">
+        <button class="rbtn" data-pb="2" title="Panel 0x46 bit 2. Uzun bas (≈1 s): güç seviyesi yüksek/düşük (RAM 0x023C bit 4 → F_00CEF3 güç tablosu indeksi; EE 0x014 bit 7 açıksa kısa basış yeter)">Güç (b2)</button><button class="rbtn" data-pb="3" title="Panel 0x46 bit 3. ≈1 s bas: monitör (susturma ve TKS atlanır, hoparlör P46 açılır) aç / kapa">Monitör (b3)</button>
+        <button class="rbtn" data-pb="0" title="Panel 0x46 bit 0: firmware'in sürdüğü çıkış, düğme değil">b0 (çıkış)</button><button class="rbtn" data-pb="1" title="Panel 0x46 bit 1: firmware'in sürdüğü çıkış, düğme değil">b1 (çıkış)</button>
+      </div>
+      <div class="keypad" id="keypad"></div>
+    </div>
+    <p class="note">Klavye: <b>boşluk</b> = PTT, <b>0–9 * # m s p q</b> = tuş takımı, <b>←/→</b> = kanal. <b>m</b> menü / seçenek, <b>s</b> seç / onay, <b>p</b> tarama, <b>#</b> seçmeli çağrı, PTT'de rakamlar DTMF. Ayrıntı: <span class="mono">tus_takimi.md</span>.</p>
+  </section>
+
+  <section>
+    <div class="tabs" id="tabs">
+      <button data-tab="rf" class="active">RF ve ses</button>
+      <button data-tab="serial">Seri port</button>
+      <button data-tab="arac">Araç (GPS)</button>
+      <button data-tab="ee">EEPROM / kanallar</button>
+      <button data-tab="io">Analog ve pinler</button>
+      <button data-tab="dbg">Hata ayıklama</button>
+    </div>
+
+    <div class="tab active" id="tab-rf">
+      <div class="grid2">
+        <div class="card"><h3>Sentezör (MB1502)</h3>
+          <div class="kv" id="synthKv"></div>
+          <div class="row" style="margin-top:8px"><label><input type="checkbox" id="lockFault"> Kilit hatası (P67 = 0)</label></div>
+          <p class="note">RF tahmini firmware'in frekans planından: alışta VCO = f + 45 MHz (ön bölücü 64) ya da f − 45 MHz (128), gönderişte VCO = f.</p>
+        </div>
+        <div class="card"><h3>Gönderilen ses (TX)</h3>
+          <div class="kv">
+            <div>TKS (TA2 PWM)</div><div class="toneout" id="txCtcss">—</div>
+            <div>Ton (TA1)</div><div class="toneout" id="txTone">—</div>
+            <div>DTMF</div><div class="toneout" id="txDtmf">—</div>
+          </div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="audioOn"> Hoparlörden çal</label><button id="clrTxLog">Temizle</button></div>
+          <div class="log" id="txLog" style="max-height:120px"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Alınan sinyal (RX girişleri)</h3>
+          <div class="row"><label><input type="checkbox" id="carrier"> Taşıyıcı var (P57 = 1, susturma açık)</label></div>
+          <div class="row" style="margin-top:6px"><label>RSSI (AN5) <input type="range" id="rssi" min="0" max="255" value="20"></label><span class="mono" id="rssiV">20</span></div>
+          <div class="row" style="margin-top:6px"><label>TKS girişi (P65)
+            <select id="ctcssIn"><option value="0">yok</option></select></label>
+            <label><input type="checkbox" id="noiseIn"> gürültü</label></div>
+          <div class="row" style="margin-top:10px"><label>Seçmeli çağrı girişi (P66)
+            <select id="selStd"><option>CCIR</option><option>ZVEI1</option><option>EEA</option></select></label>
+            <input type="text" id="selDigits" value="12345" size="8" class="mono">
+            <button id="selSend">Gönder</button></div>
+          <div class="row" style="margin-top:10px"><label>APRS paketi (P66, 1200 baud AFSK)
+            <input type="text" id="aprsIn" value="TA7W-7>APRS,WIDE1-1:!4050.63N/03109.39E>merhaba" size="34" class="mono"></label>
+            <button id="aprsSend" title="Özel firmware'in APRS menüsü açıkken gönderen ekranda görünür">Gönder</button></div>
+          <div class="kv" style="margin-top:8px"><div>Firmware'in çözdüğü</div><div class="mono" id="selRx">—</div></div>
+          <p class="note">Rakam tekrarı otomatik olarak tekrar tonuna (E) çevrilir. Çözülen rakamlar RAM 0x0264..026B'den okunur (kimlik eşleşmezse firmware tamponu siler). Alma için kanalda "Seçmeli çağrı" işaretli ve taşıyıcı açık olmalı. DTMF yalnızca gönderiliyor; firmware'de DTMF çözücü yok.</p>
+        </div>
+        <div class="card"><h3>Durum çıkışları</h3><div class="kv" id="outKv"></div></div>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-serial">
+      <div class="card"><h3>UART0 · RS232 (P82 RxD0 / P83 TxD0)</h3>
+        <div class="row" style="margin-bottom:6px"><span class="mono" id="u0info"></span>
+          <label><input type="radio" name="u0v" value="hex" checked> hex</label><label><input type="radio" name="u0v" value="ascii"> ASCII</label>
+          <button id="u0clr">Temizle</button></div>
+        <div class="term" id="u0term"></div>
+        <div class="row" style="margin-top:6px">
+          <input type="text" id="u0in" class="mono" style="flex:1;min-width:200px" placeholder="16 10 02 … (hex) ya da metin">
+          <select id="u0mode"><option value="hex">hex</option><option value="text">metin</option><option value="textcr">metin + CR</option></select>
+          <button id="u0send" class="primary">Gönder</button></div>
+        <p class="note">Firmware açılışta UART0'a bir durum çerçevesi gönderir (16 10 02 …). PC programlama yazılımının protokolü buradan izlenebilir.</p>
+      </div>
+      <div class="card"><h3>Simülasyon · sanal seri yükleyici</h3>
+        <div class="row" style="margin-bottom:6px">
+          <select id="updSrc"></select>
+          <input type="file" id="updFile" accept=".hex,.HEX,.s19,.s28,.mot,.txt">
+          <label><input type="checkbox" id="updVerify" checked> geri okuyup doğrula</label>
+          <label title="Açılışta 0x2000–0xFFFF bayt toplamı 0x010003'teki değerle karşılaştırılır; tutmazsa ERR FLSH"><input type="checkbox" id="updFixSum" checked> ROM sağlama toplamını düzelt</label>
+          <label><input type="checkbox" id="updFast" checked> en yüksek simülasyon hızı</label>
+          <button id="updStart" class="primary">Güncelle</button><button id="updStop">Durdur</button></div>
+        <progress id="updProg" max="1" value="0" style="width:100%"></progress>
+        <div class="log" id="updLog" style="max-height:160px"></div>
+        <p class="note">PC programlama yazılımının yaptığını yapar: bağlan → <span class="mono">0D 03</span> (firmware, ROM 0x010100–0x0105C7'deki yükleyiciyi RAM 0x0080'e kopyalayıp çalıştırır, yükleyici <b>tüm flash'ı hemen siler</b>) → silme bitene kadar okuma ile bekle → 128 baytlık bloklar <span class="mono">03 03 02 bb hh ll …</span> → doğrulama <span class="mono">03 01 02 …</span> → <span class="mono">04 01</span> reset. 9600 baud'da tam görüntü ≈ 2,5 dk (doğrulamayla ≈ 5 dk) simülasyon zamanı. Yeni firmware'in de güncellenebilmesi için 0x010100 bloğunu ve servis protokolünü taşıması gerekir; burada denenebilir. Ayrıntılar: <span class="mono">seri_protokol.md</span>.</p>
+      </div>
+      <div class="card"><h3>UART1 · C-BUS (FX806 / FX809 / FX802), TDSEC1 = P51, TDSEC2 = P53</h3>
+        <div class="row" style="margin-bottom:6px"><button id="cbclr">Temizle</button><label>Yanıt baytı <input type="text" id="cbReply" value="00" size="3" class="mono"></label><label><input type="checkbox" id="int2"> INT2 isteği (P64 = 0)</label></div>
+        <div class="log" id="cbLog"></div>
+        <p class="note">C-BUS baytları ROM 0x2B06 tablosuyla bit sırası ters çevrilerek gönderiliyor; burada gösterilen, hattaki bayt değeridir.</p>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-arac">
+      <div class="card"><h3>Araç · seri porta bağlı GPS benzetimi</h3>
+        <div class="row">
+          <label>Rota <select id="aracRota"></select></label>
+          <button id="aracSec">Haritadan rota seç</button><button id="aracRotaBul" disabled>Rotayı bul</button>
+          <label>Yol sonunda <select id="aracSonu"><option value="geri">geri dön</option><option value="bastan">baştan başla</option><option value="dur">dur</option></select></label>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button id="aracBasla" class="primary">GPS'i bağla ve sür</button><button id="aracDur">Aracı durdur</button>
+          <label>Hız <select id="aracHizTur"><option value="1">yolun hızı</option><option value="0.5">yolun yarısı</option><option value="1.3">yolun 1,3 katı</option><option value="sabit">sabit</option></select></label>
+          <input type="range" id="aracHiz" min="5" max="160" step="5" value="60" disabled><span class="mono" id="aracHizV"></span>
+          <label>GPS <select id="gpsSinyal"><option value="var">konum var</option><option value="v">uydu yok (V)</option><option value="yok">sessiz (kablo çıkık)</option></select></label>
+          <label><input type="checkbox" id="aracTakip" checked> aracı izle</label>
+          <button id="aracHazirla" title="APRS TR açık, DG ve IG kapalı; aralık 0 ise 300 s; hız kademesi yoksa örnek kademeler. Yalnız simülatörün EEPROM'u değişir.">Telsizi tracker olarak ayarla</button>
+        </div>
+        <p class="note" id="aracDurum" style="margin:6px 0"></p>
+        <div id="aracHarita"></div>
+        <p class="note">Yeşil ok araç, kırmızı noktalar telsizin gerçekten gönderdiği (TX sesinden çözülen) paketler. NMEA (<span class="mono">$GPRMC</span>, <span class="mono">$GPGGA</span>) simülasyon zamanıyla saniyede bir UART0'a gider; üstteki <b>hız</b> seçimi (4×, en hızlı) aracı da hızlandırır. Yollar © OpenStreetMap, rota OSRM. Haritadan seçilen rotada noktalar router.project-osrm.org'a gönderilir.</p>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Araç ve telsiz</h3><div class="kv" id="aracKv"></div><div class="log" id="aracNmea" style="margin-top:8px"></div></div>
+        <div class="card"><h3>Gönderilen paketler (<span id="aracPaketN">0</span>)</h3><button id="aracTemizle">Temizle</button>
+          <div style="max-height:260px;overflow:auto;margin-top:6px"><table><thead><tr><th>#</th><th>t (s)</th><th>Δt (s)</th><th>Δ (km)</th><th>km/h</th><th>Paket</th></tr></thead><tbody id="aracPaket"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-ee">
+      <div class="card"><h3>EEPROM 24C16 (2 KB)</h3>
+        <div class="row">
+          <span>Sağlama toplamları:</span><span id="eeSums"></span>
+          <button id="eeFix">Düzelt</button><button id="eeDefault">Varsayılan</button>
+          <button id="eeDown">İndir (.bin)</button>
+          <input type="file" id="eeFile" accept=".bin,.BIN,.e2p,.eep" hidden><button id="eeUp">Yükle (.bin)</button>
+          <label><input type="checkbox" id="eeKeep" checked> Tarayıcıda sakla</label>
+        </div>
+        <p class="note">Firmware açılışta 4 bloğun toplamını kontrol eder (0x000–004, 0x008–015, 0x018–534, 0x578–5BC). Toplam tutmazsa ekranda "ARZ PRG" çıkar ve güç kapanır. Değişiklikler canlı EEPROM'a yazılır, yeniden başlatınca okunur.</p>
+      </div>
+      <div class="card"><h3>P4000 parametre sayfaları</h3>
+        <div class="row" style="margin-bottom:8px">
+          <input type="file" id="p4File" accept=".p40,.P40,*" hidden><button id="p4Open">Kütük aç (.p40)</button>
+          <button id="p4Save">Kütük sakla (.p40)</button>
+          <button id="p4Write" class="primary" disabled>Telsize yaz ve yeniden başlat</button><button id="p4Undo" disabled>Vazgeç</button>
+          <span class="note" id="p4State"></span>
+        </div>
+        <div id="p4"></div>
+        <p class="note">ASELSAN P4000 programlama yazılımının (1998) sayfaları ve alan adları. Yerleşim P4000.EXE'den çıkarıldı: her alanın üzerine gelince EEPROM adresi görünür. Değişiklikler önce ekranda toplanır, "Telsize yaz" sağlama toplamlarını düzeltip EEPROM'a yazar ve telsizi yeniden başlatır (P4000'deki Telsiz → Yaz gibi). Kütükler P4000 ile uyumludur.</p>
+      </div>
+      <div class="card"><h3>Hex görünüm</h3>
+        <div class="row"><label>Adres <input type="text" id="eeAddr" value="000" size="4" class="mono"></label><span class="note">Bir bayta tıklayıp yeni değeri yazın</span></div>
+        <div class="dis" id="eeHex" style="max-height:260px"></div>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-io">
+      <div class="grid2">
+        <div class="card"><h3>Analog girişler (8 bit)</h3>
+          <div id="anaRows"></div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="autoPwr" checked> AN7/AN6 gönderişte güç PWM'inden (TA3) türetilsin</label></div>
+        </div>
+        <div class="card"><h3>Port pinleri</h3>
+          <div id="portRows" class="mono"></div>
+          <p class="note">Kırmızı = dışarıdan 0'a çekilmiş giriş. Soluk = firmware'in çıkış yaptığı pin (latch değeri gösterilir).</p>
+        </div>
+      </div>
+      <div class="card"><h3>Zamanlayıcılar ve kesmeler</h3><div class="mono" id="timerInfo" style="white-space:pre"></div></div>
+    </div>
+
+    <div class="tab" id="tab-dbg">
+      <div class="grid2">
+        <div class="card"><h3>CPU</h3>
+          <div class="mono" id="regs" style="white-space:pre"></div>
+          <div class="row" style="margin-top:8px">
+            <button id="stepBtn">Adım</button><button id="step100">100 adım</button><button id="stepOver">Kesme ver (1 ms)</button>
+          </div>
+          <div class="row" style="margin-top:6px"><label>Kesme noktası <input type="text" id="bpIn" class="mono" size="8" placeholder="00E305"></label><button id="bpAdd">Ekle</button><span class="mono" id="bpList"></span></div>
+          <div class="row" style="margin-top:6px"><label>RAM izleme (yazma) <input type="text" id="wpIn" class="mono" size="6" placeholder="0252"></label><button id="wpAdd">Ekle</button><span class="mono" id="wpList"></span></div>
+        </div>
+        <div class="card"><h3>Disassembly</h3>
+          <div class="row" style="margin-bottom:6px"><label>Adres <input type="text" id="disAddr" class="mono" size="8" placeholder="PC"></label><button id="disGo">Git</button><button id="disPc">PC</button></div>
+          <div class="dis" id="dis"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Bellek</h3>
+          <div class="row" style="margin-bottom:6px"><label>Adres <input type="text" id="memAddr" class="mono" size="8" value="0200"></label><button id="memGo">Git</button></div>
+          <div class="dis" id="mem"></div>
+        </div>
+        <div class="card"><h3>Olaylar</h3>
+          <div class="log" id="evLog"></div>
+          <h3 style="margin-top:10px">I²C (son 64 adres)</h3><div class="log mono" id="i2cLog" style="max-height:80px;white-space:normal"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="m7700.js"></script>
+<script src="board.js"></script>
+<script src="radio_view.js"></script>
+<script src="p4000.js"></script>
+<script src="updater.js"></script>
+<script src="afsk.js"></script>
+<script src="firmware.js"></script>
+<script src="arac.js"></script>
+<script src="rotalar.js"></script>
+<script src="app.js"></script>
+<script src="arac_ui.js"></script>
+</body>
+</html>
