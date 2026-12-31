@@ -41,6 +41,8 @@ GPIO34 ile 3,3 V arasına ve GPIO34 ile GND arasına ayrı ayrı 10 kΩ bağlay�
 - Telsiz üzerinden 0 (sıfır) tuşuna basarsanız Esp32 nin IP adresini telsiz ekranında görüntüler.
 - Telsiz üzerinden 9 (dokuz) tuşuna 3sn basılı tutarsanız panel ve AP şifrelerini sırayla Telsiz ekranında görüntüler.
 - Esp32 kartı üzerindeki BOOT tuşuyla sıfırlama son çaredir. Cihaz çalışırken 8 saniye basılı tutmak tüm ESP ayarlarını siler.
+- Tuş ile IP ve Şifre gösterimi için "APRS AKT" açık olmalıdır.
+- Telsiz kullanımı bilgileri için [AselsanTelsiz_KULLANIM_KILAVUZU.pdf](pdf/AselsanTelsiz_KULLANIM_KILAVUZU.pdf) ye bakabilirsiniz
 
 ## 5. Derleme ve ayrıntılar
 
