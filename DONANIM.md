@@ -27,6 +27,10 @@
 
 ## 2. Ana devre · MAX3232 modülü
 
+![MAX3232 ve Mini360 ana bağlantı şeması](images/01_MAX3232_Mini360.png)
+
+[Vektörel şemayı aç (SVG)](images/01_MAX3232_Mini360.svg)
+
 3,3 V ile çalışan RS-232 ↔ UART modülü seçin. Aynı kanalın giriş ve çıkışlarını kullanın. Aşağıdaki oklar veri yönünü gösterir.
 
 ```mermaid
@@ -72,6 +76,10 @@ flowchart LR
 4. Yük altında çıkışı tekrar ölçün. USB ile programlarken harici 5 V'u ayırın. Telsiz, ESP32 ve dönüştürücü aynı GND'yi paylaşmalıdır.
 
 ## 4. AFSK ses girişi · GPIO34
+
+![AFSK ses girişi ve SQL bağlantı şeması](images/02_AFSK_SQL.png)
+
+[Vektörel şemayı aç (SVG)](images/02_AFSK_SQL.svg)
 
 | Parça | Bir uç | Diğer uç |
 |---|---|---|
@@ -132,6 +140,10 @@ TA1FM örnek cihazında dört LED takılıdır. Beşinci LED için GPIO23 boşsa
 Her LED için ayrı 470 Ω seri direnç kullanın. 330 Ω da kullanılabilir. Uzun bacak anot (+), kısa bacak veya gövdedeki düz kenar katot (−) tarafıdır. Renkleri istediğiniz gibi seçebilirsiniz. Kart üzerindeki GPIO2 LED'i ve BOOT (GPIO0) için ek kablo gerekmez.
 
 ## 7. Alternatif devre · MAX232N (DIP-16, 5 V)
+
+![MAX232N alternatif bağlantı şeması](images/03_MAX232N.png)
+
+[Vektörel şemayı aç (SVG)](images/03_MAX232N.svg)
 
 Bu bölüm yalnızca MAX3232 modülü yerine MAX232N kullananlar içindir. İkisini aynı veri hatlarına birlikte bağlamayın. Entegreye üstten bakarken çentik yukarıdaysa sol üst 1, sol alt 8, sağ alt 9, sağ üst 16'dır.
 
